@@ -233,7 +233,6 @@ function PlcProject({ projectUuid }: { projectUuid: string }) {
                             variant="contained"
                             loading={saving}
                             disabled={saving || detailLoading || !detailReady}
-                            sx={{ width: { xs: '100%', sm: 'auto' } }}
                         >
                             {!saving && (editingUuid ? 'Update' : 'Create')}
                         </LoadingButton>
