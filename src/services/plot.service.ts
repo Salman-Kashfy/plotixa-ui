@@ -59,3 +59,10 @@ export const DeletePlots = async (uuids: string[], projectUuid: string) => {
 };
 
 export const DeletePlot = (uuid: string, projectUuid: string) => DeletePlots([uuid], projectUuid);
+
+export const SyncPlotPrices = async (projectUuid: string) => {
+    const response: any = await POST(`${apiUrl.plots}/sync-plots-prices`, { projectUuid }, {
+        headers: { 'Content-Type': 'application/json' },
+    });
+    return response || emptyMutationResponse;
+};

@@ -8,6 +8,7 @@ import { AdminContext } from '../../hooks/AdminContext';
 import { BreadcrumbContext } from '../../hooks/BreadcrumbContext';
 import { ToastContext } from '../../hooks/ToastContext';
 import { GetSettings, SaveSetting } from '../../services/settings.service';
+import { SyncPlotPrices } from '../../services/plot.service';
 
 const PRICE_KEY = 'price_per_sq_ft';
 const errorMessage = (error: unknown, fallback: string) => error instanceof Error ? error.message : fallback;
@@ -19,11 +20,15 @@ function ProjectSettings({ projectUuid, currencyCode }: { projectUuid: string; c
     const [loading, setLoading] = useState(true);
     const [loadError, setLoadError] = useState('');
     const [saving, setSaving] = useState(false);
+    const [syncing, setSyncing] = useState(false);
+    const [fetchedPrice, setFetchedPrice] = useState('');
     const [revision, setRevision] = useState(0);
-    const { control, handleSubmit, reset, formState: { errors } } = useForm<FormValues>({
+    const { control, handleSubmit, reset, watch, formState: { errors } } = useForm<FormValues>({
         mode: 'onChange',
         defaultValues: { price: '' },
     });
+
+    const currentPrice = watch('price');
 
     useEffect(() => {
         let active = true;
@@ -34,7 +39,11 @@ function ProjectSettings({ projectUuid, currencyCode }: { projectUuid: string; c
         setLoading(true);
         setLoadError('');
         GetSettings(projectUuid).then((settings) => {
-            if (active) reset({ price: settings[PRICE_KEY] ?? '' });
+            if (active) {
+                const price = settings[PRICE_KEY] ?? '';
+                setFetchedPrice(price);
+                reset({ price });
+            }
         }).catch((error: unknown) => {
             if (active) setLoadError(errorMessage(error, 'Unable to load settings.'));
         }).finally(() => {
@@ -47,6 +56,7 @@ function ProjectSettings({ projectUuid, currencyCode }: { projectUuid: string; c
         setSaving(true);
         try {
             await SaveSetting(projectUuid, PRICE_KEY, formData.price);
+            setFetchedPrice(formData.price);
             toastContext.setToastSeverity('success');
             toastContext.setToastMessage('Settings saved successfully.');
             toastContext.setToast(true);
@@ -59,12 +69,37 @@ function ProjectSettings({ projectUuid, currencyCode }: { projectUuid: string; c
         }
     };
 
+    const handleSyncPrices = async () => {
+        setSyncing(true);
+        try {
+            const res = await SyncPlotPrices(projectUuid);
+            if (res?.status !== true) {
+                toastContext.setToastSeverity('error');
+                toastContext.setToastMessage(res.message);
+                toastContext.setToast(true);
+            }else{
+                toastContext.setToastSeverity('success');
+                toastContext.setToastMessage('Plot prices synced successfully.');
+                toastContext.setToast(true);
+            }
+            
+        } catch (error) {
+            toastContext.setToastSeverity('error');
+            toastContext.setToastMessage(errorMessage(error, 'Unable to sync plot prices.'));
+            toastContext.setToast(true);
+        } finally {
+            setSyncing(false);
+        }
+    };
+
     if (!projectUuid) {
         toastContext.setToastSeverity('warning');
         toastContext.setToastMessage('Select a project to manage settings.');
         toastContext.setToast(true);
         return null;
     }
+
+    const isSyncEnabled = fetchedPrice === currentPrice && currentPrice !== '';
 
     return (
         <Card>
@@ -99,7 +134,18 @@ function ProjectSettings({ projectUuid, currencyCode }: { projectUuid: string; c
                                 />
                             )}
                         />
-                        <LoadingButton type="submit" variant="contained" loading={saving} disabled={saving} sx={{ mt: 3 }}>Save</LoadingButton>
+                        <Box sx={{ display: 'flex', gap: 2, mt: 3 }}>
+                            <LoadingButton type="submit" variant="contained" loading={saving} disabled={saving} sx={{ flex: 1 }}>Save</LoadingButton>
+                            <LoadingButton 
+                                onClick={handleSyncPrices} 
+                                variant="outlined" 
+                                loading={syncing} 
+                                disabled={!isSyncEnabled || syncing}
+                                sx={{ flex: 1 }}
+                            >
+                                Sync Plot Prices
+                            </LoadingButton>
+                        </Box>
                     </Box>
                 )}
             </CardContent>
