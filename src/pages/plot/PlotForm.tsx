@@ -108,7 +108,7 @@ function PlotForm({ data = {}, callback, btnLabel, loading, formLoader = false }
             plotNo: Number(formData.plotNo),
             price: Number(formData.price),
             area: Number(formData.area),
-            ...(selectedPlcUuids.length > 0 ? { plc: selectedPlcUuids } : {}),
+            ...(selectedPlcUuids.length > 0 ? { plcUuids: selectedPlcUuids } : {}),
         };
         callback(_data);
     };

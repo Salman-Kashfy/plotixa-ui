@@ -101,7 +101,7 @@ function CreatePlotForm({ callback, btnLabel, loading }: Props) {
             ...(endPlotNo === undefined ? {} : { endPlotNo }),
             price: Number(formData.price),
             area: Number(formData.area),
-            ...(selectedPlcUuids.length > 0 ? { plc: selectedPlcUuids } : {}),
+            ...(selectedPlcUuids.length > 0 ? { plcUuids: selectedPlcUuids } : {}),
         });
     };
 
