@@ -103,7 +103,7 @@ export const GET = async (url: string, params: Record<string, unknown> = {}, con
         const res = await api.get(url, { ...config, withCredentials: true, params } as AxiosRequestConfig);
         if(res?.data?.data && Object.keys(res?.data?.data).length){
             const key = first(Object.keys(res?.data?.data))
-            if(!isEmpty(res?.data?.data[key].errors)){
+            if(!isEmpty(res?.data?.data[key]?.errors)){
                 if(res?.data?.data[key].errors.includes(ERROR_CODES.NOT_ALLOWED)){
                     window.location.href = constants.APP_URL + ROUTES.FORBIDDEN
                 }

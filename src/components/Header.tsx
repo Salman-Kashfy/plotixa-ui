@@ -21,10 +21,11 @@ import {
 import MenuIcon from '@mui/icons-material/Menu';
 import { useContext, useState } from 'react';
 import PowerSettingsNewOutlinedIcon from '@mui/icons-material/PowerSettingsNewOutlined';
+import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
 import { styled } from '@mui/material/styles';
 import LightModeOutlinedIcon from '@mui/icons-material/LightModeOutlined';
 import DarkModeIcon from '@mui/icons-material/DarkMode';
-import { constants } from '../utils/constants';
+import { constants, ROUTES } from '../utils/constants';
 import { DRAWER_WIDTH } from './Sidebar';
 
 interface AppBarProps {
@@ -192,6 +193,12 @@ function Header({
                             <Typography sx={{ px: 2 }} variant="subtitle2" gutterBottom>
                                 Manage account
                             </Typography>
+                            <MenuItem onClick={() => { handleCloseUserMenu(); navigate(ROUTES.SETTINGS); }}>
+                                <ListItemIcon>
+                                    <SettingsOutlinedIcon fontSize="small" />
+                                </ListItemIcon>
+                                <Typography sx={{ textAlign: 'center' }}>Settings</Typography>
+                            </MenuItem>
                             <MenuItem key="logout" onClick={handleLogout}>
                                 <ListItemIcon>
                                     <PowerSettingsNewOutlinedIcon fontSize="small" />

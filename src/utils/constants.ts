@@ -208,6 +208,7 @@ export const apiUrl = {
     expenses: '/expenses',
     expenseTypes: '/expense-types',
     plc: '/plc',
+    settings: '/settings',
     plots: '/plots',
     blocks: '/blocks',
     plotBlocks: '/plot-blocks',
@@ -221,6 +222,7 @@ export const apiUrl = {
 
 export const ROUTES = {
     DASHBOARD: '/dashboard',
+    SETTINGS: '/settings',
     FORBIDDEN: '/access-forbidden',
     AUTH: {
         LOGIN: '/',
