@@ -190,6 +190,7 @@ function CustomerTokens({ customer }: { customer: Customer }) {
 
     const tokenColumns = [
         { id: 'plot', label: 'Plot', minWidth: 120 },
+        { id: 'tokenNo', label: 'Token No.', minWidth: 100 },
         { id: 'category', label: 'Category', minWidth: 120 },
         { id: 'amount', label: 'Amount', minWidth: 120 },
         { id: 'status', label: 'Status', minWidth: 110 },
@@ -199,6 +200,7 @@ function CustomerTokens({ customer }: { customer: Customer }) {
 
     const tokenRows = tokens.map((token) => ({
         id: token.uuid || token.id,
+        tokenNo: token.tokenNo ?? '—',
         plot: token.plotName || (token.plot?.block?.name
             ? `${token.plot.block.name} - ${token.plot.plotNo}`
             : `Plot ${token.plot?.plotNo || '—'}`),
