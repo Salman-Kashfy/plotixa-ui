@@ -1,7 +1,9 @@
 import { useContext, useEffect, useState } from 'react';
 import {
-    Box, Card, CardContent, InputAdornment, Typography,
+    Box, Card, CardContent, InputAdornment, Typography, IconButton, Tooltip,
 } from '@mui/material';
+import ContentCopyIcon from '@mui/icons-material/ContentCopy';
+import ContentPasteIcon from '@mui/icons-material/ContentPaste';
 import Grid from '@mui/material/Grid2';
 import LoadingButton from '@mui/lab/LoadingButton';
 import { Controller, useForm } from 'react-hook-form';
@@ -40,9 +42,10 @@ function CreatePlotForm({ callback, btnLabel, loading }: Props) {
     const [pricePerSqFt, setPricePerSqFt] = useState(0);
     const [selectedPlcUuids, setSelectedPlcUuids] = useState<string[]>([]);
     const [plcPrices, setPlcPrices] = useState<Record<string, number>>({});
-    const [calculatedPrice, setCalculatedPrice] = useState(0);
+    const [estimatedPrice, setEstimatedPrice] = useState(0);
+    const [copiedToast, setCopiedToast] = useState(false);
 
-    const { control, handleSubmit, getValues, watch } = useForm<FormValues>({
+    const { control, handleSubmit, getValues, watch, setValue } = useForm<FormValues>({
         mode: 'onChange',
         defaultValues: {
             blockId: '',
@@ -75,8 +78,18 @@ function CreatePlotForm({ callback, btnLabel, loading }: Props) {
             .filter(([uuid]) => selectedPlcUuids.includes(uuid))
             .reduce((sum, [, price]) => sum + price, 0);
         const total = Math.round(basePrice + selectedPlcPrice);
-        setCalculatedPrice(total);
+        setEstimatedPrice(total);
     }, [area, pricePerSqFt, selectedPlcUuids, plcPrices]);
+
+    const handleCopyEstimatedPrice = () => {
+        navigator.clipboard.writeText(String(estimatedPrice));
+        setCopiedToast(true);
+        setTimeout(() => setCopiedToast(false), 2000);
+    };
+
+    const handlePasteEstimatedPrice = () => {
+        setValue('price', String(estimatedPrice));
+    };
 
     const onSubmit = (formData: FormValues) => {
         const endPlotNo = formData.endPlotNo ? Number(formData.endPlotNo) : undefined;
@@ -86,7 +99,7 @@ function CreatePlotForm({ callback, btnLabel, loading }: Props) {
             categoryUuid: formData.categoryId,
             startPlotNo: Number(formData.startPlotNo),
             ...(endPlotNo === undefined ? {} : { endPlotNo }),
-            price: calculatedPrice,
+            price: Number(formData.price),
             area: Number(formData.area),
             ...(selectedPlcUuids.length > 0 ? { plc: selectedPlcUuids } : {}),
         });
@@ -161,17 +174,66 @@ function CreatePlotForm({ callback, btnLabel, loading }: Props) {
                             />
                         </Grid>
                         <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-                            <FormInput
-                                fullWidth
-                                type="number"
-                                label="Calculated Price"
-                                value={calculatedPrice}
-                                disabled
-                                InputProps={currencyCode ? {
-                                    startAdornment: (
-                                        <InputAdornment position="start">{currencyCode}</InputAdornment>
-                                    ),
-                                } : undefined}
+                            <Box sx={{ display: 'flex', alignItems: 'flex-end', gap: 1 }}>
+                                <Box sx={{ flex: 1 }}>
+                                    <Typography variant="caption" color="textSecondary">Estimated Price</Typography>
+                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}>
+                                        <Typography variant="h6">
+                                            {currencyCode} {estimatedPrice.toLocaleString()}
+                                        </Typography>
+                                        <Tooltip title={copiedToast ? 'Copied!' : 'Copy'}>
+                                            <IconButton size="small" onClick={handleCopyEstimatedPrice}>
+                                                <ContentCopyIcon fontSize="small" />
+                                            </IconButton>
+                                        </Tooltip>
+                                    </Box>
+                                </Box>
+                            </Box>
+                        </Grid>
+
+                        <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+                            <Controller
+                                name="price"
+                                control={control}
+                                rules={{
+                                    required: { value: true, message: 'Price is required' },
+                                    validate: (value) => {
+                                        const priceNum = Number(value);
+                                        return Number.isFinite(priceNum) && priceNum >= 0 &&
+                                            Number.isInteger(priceNum)
+                                            ? true
+                                            : 'Enter a non-negative whole number';
+                                    },
+                                }}
+                                render={({ field, fieldState: { error } }) => (
+                                    <FormInput
+                                        fullWidth
+                                        type="number"
+                                        error={error}
+                                        field={field}
+                                        value={field.value}
+                                        label="Price"
+                                        params={{ inputProps: { step: '1', min: '0' } }}
+                                        InputProps={{
+                                            startAdornment: currencyCode ? (
+                                                <InputAdornment position="start">{currencyCode}</InputAdornment>
+                                            ) : undefined,
+                                            endAdornment: (
+                                                <InputAdornment position="end">
+                                                    <Tooltip title="Apply estimated price">
+                                                        <IconButton
+                                                            size="small"
+                                                            onClick={handlePasteEstimatedPrice}
+                                                            edge="end"
+                                                        >
+                                                            <ContentPasteIcon fontSize="small" />
+                                                        </IconButton>
+                                                    </Tooltip>
+                                                </InputAdornment>
+                                            ),
+                                        }}
+                                    />
+                                )}
                             />
                         </Grid>
 
