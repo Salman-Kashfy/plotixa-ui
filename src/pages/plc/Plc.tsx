@@ -11,6 +11,7 @@ import Grid from '@mui/material/Grid2';
 import { Controller, useForm } from 'react-hook-form';
 import PageTitle from '../../components/PageTitle';
 import FormInput from '../../components/FormInput';
+import AppDialog from '../../components/AppDialog';
 import { AdminContext } from '../../hooks/AdminContext';
 import { BreadcrumbContext } from '../../hooks/BreadcrumbContext';
 import { DeletePlc, GetPlc, GetPlcs, UpsertPlc, type Plc as PlcRecord } from '../../services/plc.service';
@@ -87,10 +88,11 @@ function PlcProject({ projectUuid }: { projectUuid: string }) {
         setFormOpen(true);
         try {
             const detail = await GetPlc(item.uuid, projectUuid);
-            reset({ name: detail.name, price: String(detail.price) });
+            reset({ name: detail.name, price: String(detail.price) }, { keepDirty: false });
             setDetailReady(true);
         } catch (error) {
             setFormError(errorMessage(error, 'Unable to load PLC.'));
+            setDetailReady(true);
         } finally {
             setDetailLoading(false);
         }
@@ -185,6 +187,7 @@ function PlcProject({ projectUuid }: { projectUuid: string }) {
                                                 fullWidth
                                                 error={error}
                                                 field={field}
+                                                value={field.value}
                                                 label="Name"
                                                 disabled={detailLoading}
                                             />
@@ -211,6 +214,7 @@ function PlcProject({ projectUuid }: { projectUuid: string }) {
                                                 type="number"
                                                 error={error}
                                                 field={field}
+                                                value={field.value}
                                                 label="Price"
                                                 disabled={detailLoading}
                                                 params={{ inputProps: { step: '1', min: '0' } }}
@@ -234,31 +238,20 @@ function PlcProject({ projectUuid }: { projectUuid: string }) {
                             loading={saving}
                             disabled={saving || detailLoading || !detailReady}
                         >
-                            {!saving && (editingUuid ? 'Update' : 'Create')}
+                            {editingUuid ? 'Update' : 'Create'}
                         </LoadingButton>
                     </DialogActions>
                 </Box>
             </Dialog>
-            <Dialog open={!!deleteTarget} onClose={() => { if (!deleting) setDeleteTarget(null); }} fullWidth maxWidth="xs">
-                <DialogTitle>Delete PLC</DialogTitle>
-                <DialogContent>
-                    <Typography>Are you sure you want to delete "{deleteTarget?.name}"?</Typography>
-                    {deleteError && <Alert severity="error" sx={{ mt: 2 }}>{deleteError}</Alert>}
-                </DialogContent>
-                <DialogActions>
-                    <Button onClick={() => setDeleteTarget(null)} disabled={deleting}>Cancel</Button>
-                    <LoadingButton
-                        onClick={() => void remove()}
-                        color="error"
-                        variant="contained"
-                        loading={deleting}
-                        disabled={deleting}
-                        sx={{ width: { xs: '100%', sm: 'auto' } }}
-                    >
-                        {!deleting && 'Delete'}
-                    </LoadingButton>
-                </DialogActions>
-            </Dialog>
+            <AppDialog
+                open={!!deleteTarget}
+                handleDialogClose={() => { if (!deleting) setDeleteTarget(null); }}
+                title="Delete PLC"
+                body={`Are you sure you want to delete "${deleteTarget?.name}"?${deleteError ? `\n${deleteError}` : ''}`}
+                dialogBtnLoading={deleting}
+                dialogBtnLabel="Delete"
+                onSubmit={() => void remove()}
+            />
         </>
     );
 }

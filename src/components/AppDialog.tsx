@@ -7,7 +7,7 @@ import DialogContentText from '@mui/material/DialogContentText';
 import DialogTitle from '@mui/material/DialogTitle';
 import LoadingButton from "@mui/lab/LoadingButton";
 
-export default function AppDialog({open,handleDialogClose,title,body,dialogBtnLoading,dialogBtnLabel,onSubmit}) {
+export default function AppDialog({open,handleDialogClose,title,body,dialogBtnLoading,dialogBtnLabel,onSubmit}:any) {
     return (
         <React.Fragment>
             <Dialog open={open} onClose={handleDialogClose}>
@@ -16,7 +16,7 @@ export default function AppDialog({open,handleDialogClose,title,body,dialogBtnLo
                     <DialogContentText>{body}</DialogContentText>
                 </DialogContent>
                 <DialogActions>
-                    <Button onClick={handleDialogClose}>Cancel</Button>
+                    <Button onClick={handleDialogClose} disabled={dialogBtnLoading}>Cancel</Button>
                     {onSubmit && <LoadingButton variant="contained" loading={dialogBtnLoading} disabled={dialogBtnLoading} onClick={onSubmit}>{dialogBtnLabel}</LoadingButton>}
                 </DialogActions>
             </Dialog>
