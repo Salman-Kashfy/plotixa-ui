@@ -207,6 +207,7 @@ export const apiUrl = {
     dashboardStats: '/dashboardStats',
     expenses: '/expenses',
     expenseTypes: '/expense-types',
+    plc: '/plc',
     plots: '/plots',
     blocks: '/blocks',
     plotBlocks: '/plot-blocks',
@@ -314,6 +315,9 @@ export const ROUTES = {
     },
     EXPENSE_TYPE: {
         LIST: '/expense-types',
+    },
+    PLC: {
+        LIST: '/plc',
     },
     PLOT: {
         LIST: '/plots',
