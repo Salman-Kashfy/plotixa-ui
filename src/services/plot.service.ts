@@ -24,6 +24,7 @@ export type CreatePlotPayload = {
     endPlotNo?: number;
     price: number;
     area: number;
+    plc?: string[];
 };
 
 export const CreatePlot = async (data: CreatePlotPayload) => {
@@ -39,6 +40,7 @@ export type UpdatePlotPayload = {
     categoryUuid: string;
     price: number;
     area: number;
+    plc?: string[];
 };
 
 export const UpdatePlot = async (uuid: string, data: UpdatePlotPayload) => {

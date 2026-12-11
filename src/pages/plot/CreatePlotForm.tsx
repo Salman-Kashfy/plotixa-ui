@@ -1,4 +1,4 @@
-import { useContext } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import {
     Box, Card, CardContent, InputAdornment, Typography,
 } from '@mui/material';
@@ -11,6 +11,8 @@ import { AdminContext } from '../../hooks/AdminContext';
 import type { CreatePlotPayload } from '../../services/plot.service';
 import PlotAreaField from './PlotAreaField';
 import PlotLocationFields from './PlotLocationFields';
+import PlcCheckboxes from './PlcCheckboxes';
+import { GetSettings } from '../../services/settings.service';
 
 type FormValues = {
     blockId: string;
@@ -35,7 +37,12 @@ function CreatePlotForm({ callback, btnLabel, loading }: Props) {
     const currencyCode = adminContext.projects?.find(
         (project: any) => project.uuid === adminContext.projectUuid
     )?.currencyCode || '';
-    const { control, handleSubmit, getValues } = useForm<FormValues>({
+    const [pricePerSqFt, setPricePerSqFt] = useState(0);
+    const [selectedPlcUuids, setSelectedPlcUuids] = useState<string[]>([]);
+    const [plcPrices, setPlcPrices] = useState<Record<string, number>>({});
+    const [calculatedPrice, setCalculatedPrice] = useState(0);
+
+    const { control, handleSubmit, getValues, watch } = useForm<FormValues>({
         mode: 'onChange',
         defaultValues: {
             blockId: '',
@@ -47,6 +54,30 @@ function CreatePlotForm({ callback, btnLabel, loading }: Props) {
         },
     });
 
+    const area = watch('area');
+
+    useEffect(() => {
+        if (!adminContext.projectUuid) return;
+        GetSettings(adminContext.projectUuid)
+            .then((settings) => {
+                const value = settings.price_per_sq_ft ? Number(settings.price_per_sq_ft) : 0;
+                setPricePerSqFt(value);
+            })
+            .catch(() => {
+                setPricePerSqFt(0);
+            });
+    }, [adminContext.projectUuid]);
+
+    useEffect(() => {
+        const areaNum = area ? Number(area) : 0;
+        const basePrice = areaNum * pricePerSqFt;
+        const selectedPlcPrice = Object.entries(plcPrices)
+            .filter(([uuid]) => selectedPlcUuids.includes(uuid))
+            .reduce((sum, [, price]) => sum + price, 0);
+        const total = Math.round(basePrice + selectedPlcPrice);
+        setCalculatedPrice(total);
+    }, [area, pricePerSqFt, selectedPlcUuids, plcPrices]);
+
     const onSubmit = (formData: FormValues) => {
         const endPlotNo = formData.endPlotNo ? Number(formData.endPlotNo) : undefined;
         callback({
@@ -55,8 +86,9 @@ function CreatePlotForm({ callback, btnLabel, loading }: Props) {
             categoryUuid: formData.categoryId,
             startPlotNo: Number(formData.startPlotNo),
             ...(endPlotNo === undefined ? {} : { endPlotNo }),
-            price: Number(formData.price),
+            price: calculatedPrice,
             area: Number(formData.area),
+            ...(selectedPlcUuids.length > 0 ? { plc: selectedPlcUuids } : {}),
         });
     };
 
@@ -129,34 +161,28 @@ function CreatePlotForm({ callback, btnLabel, loading }: Props) {
                             />
                         </Grid>
                         <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-                            <Controller
-                                name="price"
-                                control={control}
-                                rules={{
-                                    required: { value: true, message: 'Price is required' },
-                                    validate: (value) => {
-                                        const price = Number(value);
-                                        return Number.isInteger(price) && price > 0
-                                            ? true
-                                            : 'Enter a whole number greater than 0';
-                                    },
-                                }}
-                                render={({ field, fieldState: { error } }) => (
-                                    <FormInput
-                                        fullWidth
-                                        type="number"
-                                        error={error}
-                                        field={field}
-                                        value={field.value}
-                                        label="Price"
-                                        params={{ inputProps: { step: '1', min: '1' } }}
-                                        InputProps={currencyCode ? {
-                                            startAdornment: (
-                                                <InputAdornment position="start">{currencyCode}</InputAdornment>
-                                            ),
-                                        } : undefined}
-                                    />
-                                )}
+                            <FormInput
+                                fullWidth
+                                type="number"
+                                label="Calculated Price"
+                                value={calculatedPrice}
+                                disabled
+                                InputProps={currencyCode ? {
+                                    startAdornment: (
+                                        <InputAdornment position="start">{currencyCode}</InputAdornment>
+                                    ),
+                                } : undefined}
+                            />
+                        </Grid>
+
+                        <Grid size={{ xs: 12 }}>
+                            <Typography variant="subtitle2" sx={{ mb: 1 }}>Preferential Location Charges</Typography>
+                            <PlcCheckboxes
+                                projectUuid={adminContext.projectUuid}
+                                currencyCode={currencyCode}
+                                selectedUuids={selectedPlcUuids}
+                                onSelectionChange={setSelectedPlcUuids}
+                                onPlcPricesChange={setPlcPrices}
                             />
                         </Grid>
                     </Grid>

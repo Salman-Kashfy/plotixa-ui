@@ -1,5 +1,5 @@
-import { useContext, useEffect } from 'react';
-import { Box, Card, CardContent, Typography, InputAdornment } from '@mui/material';
+import { useContext, useEffect, useState } from 'react';
+import { Box, Card, CardContent, Typography, InputAdornment, Alert } from '@mui/material';
 import { AdminContext } from '../../hooks/AdminContext';
 import Grid from '@mui/material/Grid2';
 import LoadingButton from '@mui/lab/LoadingButton';
@@ -8,6 +8,8 @@ import FormInput from '../../components/FormInput';
 import ProgressBar from '../../components/ProgressBar';
 import PlotAreaField from './PlotAreaField';
 import PlotLocationFields from './PlotLocationFields';
+import PlcCheckboxes from './PlcCheckboxes';
+import { GetSettings } from '../../services/settings.service';
 
 type Props = {
     data?: any;
@@ -22,6 +24,12 @@ function PlotForm({ data = {}, callback, btnLabel, loading, formLoader = false }
     const currencyCode = adminContext.projects?.find(
         (p: any) => p.uuid === adminContext.projectUuid
     )?.currencyCode || '';
+    const [pricePerSqFt, setPricePerSqFt] = useState(0);
+    const [settingsError, setSettingsError] = useState('');
+    const [selectedPlcUuids, setSelectedPlcUuids] = useState<string[]>([]);
+    const [plcPrices, setPlcPrices] = useState<Record<string, number>>({});
+    const [calculatedPrice, setCalculatedPrice] = useState(0);
+
     const defaultValues = {
         blockId: '',
         categoryId: '',
@@ -30,7 +38,7 @@ function PlotForm({ data = {}, callback, btnLabel, loading, formLoader = false }
         area: '',
     };
 
-    const { control, handleSubmit, reset } = useForm({
+    const { control, handleSubmit, reset, watch } = useForm({
         mode: 'onChange',
         defaultValues: Object.keys(data).length === 0 ? defaultValues : {
             blockId: data.block?.uuid || '',
@@ -41,6 +49,9 @@ function PlotForm({ data = {}, callback, btnLabel, loading, formLoader = false }
         },
     });
 
+    const area = watch('area');
+    const price = watch('price');
+
     useEffect(() => {
         if (Object.keys(data).length) {
             reset({
@@ -50,8 +61,31 @@ function PlotForm({ data = {}, callback, btnLabel, loading, formLoader = false }
                 price: data.price || '',
                 area: data.area == null ? '' : String(data.area),
             });
+            setSelectedPlcUuids(data.plc || []);
         }
     }, [data, reset]);
+
+    useEffect(() => {
+        if (!adminContext.projectUuid) return;
+        GetSettings(adminContext.projectUuid)
+            .then((settings) => {
+                const value = settings.price_per_sq_ft ? Number(settings.price_per_sq_ft) : 0;
+                setPricePerSqFt(value);
+            })
+            .catch(() => {
+                setPricePerSqFt(0);
+            });
+    }, [adminContext.projectUuid]);
+
+    useEffect(() => {
+        const areaNum = area ? Number(area) : 0;
+        const basePrice = areaNum * pricePerSqFt;
+        const selectedPlcPrice = Object.entries(plcPrices)
+            .filter(([uuid]) => selectedPlcUuids.includes(uuid))
+            .reduce((sum, [, price]) => sum + price, 0);
+        const total = Math.round(basePrice + selectedPlcPrice);
+        setCalculatedPrice(total);
+    }, [area, pricePerSqFt, selectedPlcUuids, plcPrices]);
 
     const onSubmit = (formData: any) => {
         const _data: any = {
@@ -59,8 +93,9 @@ function PlotForm({ data = {}, callback, btnLabel, loading, formLoader = false }
             blockUuid: formData.blockId,
             categoryUuid: formData.categoryId,
             plotNo: Number(formData.plotNo),
-            price: Number(formData.price),
+            price: calculatedPrice,
             area: Number(formData.area),
+            ...(selectedPlcUuids.length > 0 ? { plc: selectedPlcUuids } : {}),
         };
         callback(_data);
     };
@@ -71,6 +106,7 @@ function PlotForm({ data = {}, callback, btnLabel, loading, formLoader = false }
                 <ProgressBar formLoader={loading || formLoader}>{null}</ProgressBar>
                 <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
                     <Typography variant="h6" sx={{ mb: { xs: 2, sm: 3 } }}>Plot Details</Typography>
+                    {settingsError && <Alert severity="warning" sx={{ mb: 2 }}>{settingsError}</Alert>}
                     <Grid container spacing={3}>
 
                         <PlotLocationFields control={control} />
@@ -103,37 +139,29 @@ function PlotForm({ data = {}, callback, btnLabel, loading, formLoader = false }
                             />
                         </Grid>
 
-                        {/* Price */}
                         <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-                            <Controller
-                                name="price"
-                                control={control}
-                                rules={{
-                                    required: { value: true, message: 'Price is required' },
-                                    validate: (value) => {
-                                        const price = Number(value);
-                                        return Number.isFinite(price) && price >= 0 &&
-                                            Number.isInteger(price)
-                                            ? true
-                                            : 'Enter a non-negative whole number';
-                                    },
-                                }}
-                                render={({ field, fieldState: { error } }) => (
-                                    <FormInput
-                                        fullWidth
-                                        type="number"
-                                        error={error}
-                                        field={field}
-                                        value={field.value}
-                                        label="Price"
-                                        params={{ inputProps: { step: '1', min: '0' } }}
-                                        InputProps={currencyCode ? {
-                                            startAdornment: (
-                                                <InputAdornment position="start">{currencyCode}</InputAdornment>
-                                            ),
-                                        } : undefined}
-                                    />
-                                )}
+                            <FormInput
+                                fullWidth
+                                type="number"
+                                label="Calculated Price"
+                                value={calculatedPrice}
+                                disabled
+                                InputProps={currencyCode ? {
+                                    startAdornment: (
+                                        <InputAdornment position="start">{currencyCode}</InputAdornment>
+                                    ),
+                                } : undefined}
+                            />
+                        </Grid>
+
+                        <Grid size={{ xs: 12 }}>
+                            <Typography variant="subtitle2" sx={{ mb: 1 }}>Preferential Location Charges</Typography>
+                            <PlcCheckboxes
+                                projectUuid={adminContext.projectUuid}
+                                currencyCode={currencyCode}
+                                selectedUuids={selectedPlcUuids}
+                                onSelectionChange={setSelectedPlcUuids}
+                                onPlcPricesChange={setPlcPrices}
                             />
                         </Grid>
 
@@ -152,7 +180,6 @@ function PlotForm({ data = {}, callback, btnLabel, loading, formLoader = false }
                     {btnLabel}
                 </LoadingButton>
             </Box>
-
         </form>
     );
 }
