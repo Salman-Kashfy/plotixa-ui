@@ -13,6 +13,11 @@ export type InstallmentPlanRequest = {
     onPossessionAmount: number;
     quarterlyAmount: number;
     tenure: number;
+    dueDayOfMonth?: number;
+    pay_allocation?: boolean;
+    pay_confirmation?: boolean;
+    pay_start_of_work?: boolean;
+    pay_on_possession?: boolean;
 };
 
 export type InstallmentPlanItem = {
