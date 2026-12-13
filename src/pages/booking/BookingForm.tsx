@@ -15,6 +15,7 @@ import { GetPlots } from '../../services/plot.service';
 import { GetCategories } from '../../services/category.service';
 import { AdminContext } from '../../hooks/AdminContext';
 import { TENURE_OPTIONS } from '../../utils/constants';
+import dayjs from 'dayjs';
 import {
     PreviewInstallmentPlan,
     CreateBooking,
@@ -641,7 +642,7 @@ function BookingForm({
                                                     bgcolor: (theme) => alpha(theme.palette[meta.color as 'warning'].main, 0.08),
                                                 } : undefined}
                                             >
-                                                <TableCell sx={{ fontWeight: 500 }}>{row.displayLabel}</TableCell>
+                                                <TableCell sx={{ fontWeight: 500 }}>{dayjs(row.dueDate).format('D MMM YYYY')}</TableCell>
                                                 <TableCell sx={{ fontWeight: highlighted ? 700 : 400 }}>
                                                     {fmt(row.amount)}
                                                 </TableCell>
