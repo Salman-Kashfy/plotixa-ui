@@ -44,7 +44,7 @@ const PAY_FLAGS = [
     { name: 'payAllocation', label: 'Allocation Paid' },
     { name: 'payConfirmation', label: 'Confirmation Paid' },
     { name: 'payStartOfWork', label: 'Start of Work Paid' },
-    { name: 'payOnPossession', label: 'On Possession Paid' },
+    { name: 'payPossession', label: 'On Possession Paid' },
 ] as const;
 
 type TypeColor = 'default' | 'warning' | 'info' | 'secondary' | 'success';
@@ -104,7 +104,7 @@ function BookingForm({
         payAllocation: false,
         payConfirmation: false,
         payStartOfWork: false,
-        payOnPossession: false,
+        payPossession: false,
     };
 
     const { control, handleSubmit, reset, setValue } = useForm({
@@ -123,7 +123,7 @@ function BookingForm({
             payAllocation: data.payAllocation || false,
             payConfirmation: data.payConfirmation || false,
             payStartOfWork: data.payStartOfWork || false,
-            payOnPossession: data.payOnPossession || false,
+            payPossession: data.payPossession || false,
         },
     });
 
@@ -203,7 +203,7 @@ function BookingForm({
                 payAllocation: data.payAllocation || false,
                 payConfirmation: data.payConfirmation || false,
                 payStartOfWork: data.payStartOfWork || false,
-                payOnPossession: data.payOnPossession || false,
+                payPossession: data.payPossession || false,
             });
         }
     }, [data, reset]);
@@ -243,13 +243,13 @@ function BookingForm({
         watched.payAllocation,
         watched.payConfirmation,
         watched.payStartOfWork,
-        watched.payOnPossession,
+        watched.payPossession,
         watched.quarterlyAmount,
         watched.tenure,
     ]);
 
     const fixedTotal = n(watched.tokenAmount) + n(watched.bookingAmount) + n( Boolean(watched.payAllocation) ? watched.allocationAmount : 0)
-        + n(Boolean(watched.payConfirmation) ? watched.confirmationAmount : 0) + n(Boolean(watched.payStartOfWork) ? watched.startOfWorkAmount : 0) + n(watched.onPossessionAmount);
+        + n(Boolean(watched.payConfirmation) ? watched.confirmationAmount : 0) + n(Boolean(watched.payStartOfWork) ? watched.startOfWorkAmount : 0) + n(Boolean(watched.payPossession) ? watched.onPossessionAmount : 0);
     const installmentTotal = installments.reduce((s, r) => s + r.amount, 0);
     const grandTotal = fixedTotal + installmentTotal;
 
@@ -280,7 +280,7 @@ function BookingForm({
             payAllocation: Boolean(watched.payAllocation),
             payConfirmation: Boolean(watched.payConfirmation),
             payStartOfWork: Boolean(watched.payStartOfWork),
-            payOnPossession: Boolean(watched.payOnPossession),
+            payPossession: Boolean(watched.payPossession),
         }).then((response) => {
             if (!response.status) {
                 setInstallments([]);
@@ -317,7 +317,7 @@ function BookingForm({
                 payAllocation: Boolean(formData.payAllocation),
                 payConfirmation: Boolean(formData.payConfirmation),
                 payStartOfWork: Boolean(formData.payStartOfWork),
-                payOnPossession: Boolean(formData.payOnPossession),
+                payPossession: Boolean(formData.payPossession),
             });
             if (!response.status) {
                 setSubmitError(response.message || 'Failed to create booking.');
