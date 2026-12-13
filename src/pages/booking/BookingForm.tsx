@@ -4,7 +4,7 @@ import {
     FormControl, InputLabel, Select, MenuItem, FormHelperText,
     InputAdornment, Divider,
     Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
-    Chip, Alert, Radio, FormControlLabel,
+    Chip, Alert, Switch, FormControlLabel, alpha,
 } from '@mui/material';
 import Grid from '@mui/material/Grid2';
 import LoadingButton from '@mui/lab/LoadingButton';
@@ -39,6 +39,28 @@ function n(val: any) {
 }
 
 const DUE_DAY_OPTIONS = Array.from({ length: 28 }, (_, i) => i + 1);
+
+const PAY_FLAGS = [
+    { name: 'payAllocation', label: 'Allocation Paid' },
+    { name: 'payConfirmation', label: 'Confirmation Paid' },
+    { name: 'payStartOfWork', label: 'Start of Work Paid' },
+    { name: 'payOnPossession', label: 'On Possession Paid' },
+] as const;
+
+type TypeColor = 'default' | 'warning' | 'info' | 'secondary' | 'success';
+
+const TYPE_META: Record<string, { label: string; color: TypeColor }> = {
+    'monthly': { label: 'Monthly', color: 'default' },
+    'monthly+quarterly': { label: 'Monthly + Quarterly', color: 'warning' },
+    'monthly+allocation': { label: 'Monthly + Allocation', color: 'info' },
+    'monthly+confirmation': { label: 'Monthly + Confirmation', color: 'secondary' },
+    'monthly+startOfWork': { label: 'Monthly + Start of Work', color: 'success' },
+};
+
+const getTypeMeta = (type: string) => {
+    const key = String(type || '')
+    return TYPE_META[key] || { label: String(type || 'Monthly'), color: 'default' as TypeColor };
+};
 
 function BookingForm({
     data = {},
@@ -79,10 +101,10 @@ function BookingForm({
         quarterlyAmount: '',
         tenure: '',
         dueDayOfMonth: 1,
-        pay_allocation: false,
-        pay_confirmation: false,
-        pay_start_of_work: false,
-        pay_on_possession: false,
+        payAllocation: false,
+        payConfirmation: false,
+        payStartOfWork: false,
+        payOnPossession: false,
     };
 
     const { control, handleSubmit, reset, setValue } = useForm({
@@ -98,10 +120,10 @@ function BookingForm({
             quarterlyAmount: data.quarterlyAmount || '',
             tenure: data.tenure || '',
             dueDayOfMonth: data.dueDayOfMonth || 1,
-            pay_allocation: data.pay_allocation || false,
-            pay_confirmation: data.pay_confirmation || false,
-            pay_start_of_work: data.pay_start_of_work || false,
-            pay_on_possession: data.pay_on_possession || false,
+            payAllocation: data.payAllocation || false,
+            payConfirmation: data.payConfirmation || false,
+            payStartOfWork: data.payStartOfWork || false,
+            payOnPossession: data.payOnPossession || false,
         },
     });
 
@@ -178,10 +200,10 @@ function BookingForm({
                 quarterlyAmount: data.quarterlyAmount || '',
                 tenure: data.tenure || '',
                 dueDayOfMonth: data.dueDayOfMonth || 1,
-                pay_allocation: data.pay_allocation || false,
-                pay_confirmation: data.pay_confirmation || false,
-                pay_start_of_work: data.pay_start_of_work || false,
-                pay_on_possession: data.pay_on_possession || false,
+                payAllocation: data.payAllocation || false,
+                payConfirmation: data.payConfirmation || false,
+                payStartOfWork: data.payStartOfWork || false,
+                payOnPossession: data.payOnPossession || false,
             });
         }
     }, [data, reset]);
@@ -198,10 +220,10 @@ function BookingForm({
         && watched.plotId
         && watched.tokenAmount !== ''
         && watched.bookingAmount !== ''
-        && (!watched.pay_allocation || watched.allocationAmount !== '')
-        && (!watched.pay_confirmation || watched.confirmationAmount !== '')
-        && (!watched.pay_start_of_work || watched.startOfWorkAmount !== '')
-        && (!watched.pay_on_possession || watched.onPossessionAmount !== '')
+        && watched.allocationAmount !== ''
+        && watched.confirmationAmount !== ''
+        && watched.startOfWorkAmount !== ''
+        && watched.onPossessionAmount !== ''
         && watched.quarterlyAmount !== ''
         && n(watched.tenure) > 0,
     );
@@ -218,19 +240,16 @@ function BookingForm({
         watched.confirmationAmount,
         watched.startOfWorkAmount,
         watched.onPossessionAmount,
-        watched.pay_allocation,
-        watched.pay_confirmation,
-        watched.pay_start_of_work,
-        watched.pay_on_possession,
+        watched.payAllocation,
+        watched.payConfirmation,
+        watched.payStartOfWork,
+        watched.payOnPossession,
         watched.quarterlyAmount,
         watched.tenure,
     ]);
 
-    const fixedTotal = n(watched.tokenAmount) + n(watched.bookingAmount)
-        + (watched.pay_allocation ? n(watched.allocationAmount) : 0)
-        + (watched.pay_confirmation ? n(watched.confirmationAmount) : 0)
-        + (watched.pay_start_of_work ? n(watched.startOfWorkAmount) : 0)
-        + (watched.pay_on_possession ? n(watched.onPossessionAmount) : 0);
+    const fixedTotal = n(watched.tokenAmount) + n(watched.bookingAmount) + n( Boolean(watched.payAllocation) ? watched.allocationAmount : 0)
+        + n(Boolean(watched.payConfirmation) ? watched.confirmationAmount : 0) + n(Boolean(watched.payStartOfWork) ? watched.startOfWorkAmount : 0) + n(watched.onPossessionAmount);
     const installmentTotal = installments.reduce((s, r) => s + r.amount, 0);
     const grandTotal = fixedTotal + installmentTotal;
 
@@ -258,10 +277,10 @@ function BookingForm({
             quarterlyAmount: n(watched.quarterlyAmount),
             tenure: n(watched.tenure),
             dueDayOfMonth: n(watched.dueDayOfMonth),
-            pay_allocation: Boolean(watched.pay_allocation),
-            pay_confirmation: Boolean(watched.pay_confirmation),
-            pay_start_of_work: Boolean(watched.pay_start_of_work),
-            pay_on_possession: Boolean(watched.pay_on_possession),
+            payAllocation: Boolean(watched.payAllocation),
+            payConfirmation: Boolean(watched.payConfirmation),
+            payStartOfWork: Boolean(watched.payStartOfWork),
+            payOnPossession: Boolean(watched.payOnPossession),
         }).then((response) => {
             if (!response.status) {
                 setInstallments([]);
@@ -288,17 +307,17 @@ function BookingForm({
                 plotUuid: formData.plotId,
                 tokenAmount: n(formData.tokenAmount),
                 bookingAmount: n(formData.bookingAmount),
-                allocationAmount: formData.pay_allocation ? n(formData.allocationAmount) : 0,
-                confirmationAmount: formData.pay_confirmation ? n(formData.confirmationAmount) : 0,
-                startOfWorkAmount: formData.pay_start_of_work ? n(formData.startOfWorkAmount) : 0,
-                onPossessionAmount: formData.pay_on_possession ? n(formData.onPossessionAmount) : 0,
+                allocationAmount: n(formData.allocationAmount),
+                confirmationAmount: n(formData.confirmationAmount),
+                startOfWorkAmount: n(formData.startOfWorkAmount),
+                onPossessionAmount: n(formData.onPossessionAmount),
                 quarterlyAmount: n(formData.quarterlyAmount),
                 tenure: n(formData.tenure),
                 dueDayOfMonth: n(formData.dueDayOfMonth),
-                pay_allocation: Boolean(formData.pay_allocation),
-                pay_confirmation: Boolean(formData.pay_confirmation),
-                pay_start_of_work: Boolean(formData.pay_start_of_work),
-                pay_on_possession: Boolean(formData.pay_on_possession),
+                payAllocation: Boolean(formData.payAllocation),
+                payConfirmation: Boolean(formData.payConfirmation),
+                payStartOfWork: Boolean(formData.payStartOfWork),
+                payOnPossession: Boolean(formData.payOnPossession),
             });
             if (!response.status) {
                 setSubmitError(response.message || 'Failed to create booking.');
@@ -337,36 +356,6 @@ function BookingForm({
                     />
                 )}
             />
-        </Grid>
-    );
-
-    const conditionalAmountField = (
-        radioName: 'pay_allocation' | 'pay_confirmation' | 'pay_start_of_work' | 'pay_on_possession',
-        amountName: 'allocationAmount' | 'confirmationAmount' | 'startOfWorkAmount' | 'onPossessionAmount',
-        label: string,
-    ) => (
-        <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-            <Controller
-                name={radioName as any}
-                control={control}
-                render={({ field }) => (
-                    <FormControlLabel
-                        control={
-                            <Radio
-                                checked={Boolean(field.value)}
-                                onChange={() => {
-                                    const nextValue = !field.value;
-                                    field.onChange(nextValue);
-                                    if (!nextValue) setValue(amountName, '');
-                                }}
-                            />
-                        }
-                        label={`Pay ${label}`}
-                        sx={{ mb: watched[radioName] ? 0 : 1 }}
-                    />
-                )}
-            />
-            {watched[radioName] ? amountField(amountName, label) : null}
         </Grid>
     );
 
@@ -499,13 +488,13 @@ function BookingForm({
             <Card sx={{ mb: 3 }}>
                 <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
                     <Typography variant="h6" sx={{ mb: 3 }}>Payment Breakdown</Typography>
-                    <Grid container spacing={3}>
+                    <Grid container spacing={3} sx={{mb:3}}>
                         {amountField('tokenAmount', 'Token Amount')}
                         {amountField('bookingAmount', 'Booking Amount')}
-                        {conditionalAmountField('pay_allocation', 'allocationAmount', 'Allocation Amount')}
-                        {conditionalAmountField('pay_confirmation', 'confirmationAmount', 'Confirmation Amount')}
-                        {conditionalAmountField('pay_start_of_work', 'startOfWorkAmount', 'Start of Work Amount')}
-                        {conditionalAmountField('pay_on_possession', 'onPossessionAmount', 'On Possession Amount')}
+                        {amountField('allocationAmount', 'Allocation Amount')}
+                        {amountField('confirmationAmount', 'Confirmation Amount')}
+                        {amountField('startOfWorkAmount', 'Start of Work Amount')}
+                        {amountField('onPossessionAmount', 'On Possession Amount')}
                         {amountField('quarterlyAmount', 'Quarterly Amount')}
 
                         <Grid size={{ xs: 12, sm: 6, md: 4 }}>
@@ -552,6 +541,28 @@ function BookingForm({
                                 )}
                             />
                         </Grid>
+                    </Grid>
+                    {/* ── Payment Status Switches (bottom of form) ── */}
+                    <Grid container spacing={2}>
+                        {PAY_FLAGS.map(({ name, label }) => (
+                            <Grid key={name} size={{ xs: 12, sm: 6, md: 3 }}>
+                                <Controller
+                                    name={name}
+                                    control={control}
+                                    render={({ field }) => (
+                                        <FormControlLabel
+                                            control={
+                                                <Switch
+                                                    checked={Boolean(field.value)}
+                                                    onChange={(e) => field.onChange(e.target.checked)}
+                                                />
+                                            }
+                                            label={label}
+                                        />
+                                    )}
+                                />
+                            </Grid>
+                        ))}
                     </Grid>
 
                     {previewError ? <Alert severity="error" sx={{ mt: 3 }}>{previewError}</Alert> : null}
@@ -620,22 +631,26 @@ function BookingForm({
                                     </TableRow>
                                 </TableHead>
                                 <TableBody>
-                                    {installments.map((row) => (
-                                        <TableRow
-                                            key={`${row.dueDate}-${row.type}`}
-                                            sx={{ bgcolor: row.type === 'monthly+quaterly' ? 'warning.50' : 'inherit' }}
-                                        >
-                                            <TableCell sx={{ fontWeight: 500 }}>{row.displayLabel}</TableCell>
-                                            <TableCell sx={{ fontWeight: row.type === 'monthly+quaterly' ? 700 : 400 }}>
-                                                {fmt(row.amount)}
-                                            </TableCell>
-                                            <TableCell>
-                                                {row.type === 'monthly+quaterly'
-                                                    ? <Chip label="Monthly + Quarterly" color="warning" size="small" />
-                                                    : <Chip label="Monthly" size="small" />}
-                                            </TableCell>
-                                        </TableRow>
-                                    ))}
+                                    {installments.map((row) => {
+                                        const meta = getTypeMeta(row.type);
+                                        const highlighted = meta.color !== 'default';
+                                        return (
+                                            <TableRow
+                                                key={`${row.dueDate}-${row.type}`}
+                                                sx={highlighted ? {
+                                                    bgcolor: (theme) => alpha(theme.palette[meta.color as 'warning'].main, 0.08),
+                                                } : undefined}
+                                            >
+                                                <TableCell sx={{ fontWeight: 500 }}>{row.displayLabel}</TableCell>
+                                                <TableCell sx={{ fontWeight: highlighted ? 700 : 400 }}>
+                                                    {fmt(row.amount)}
+                                                </TableCell>
+                                                <TableCell>
+                                                    <Chip label={meta.label} color={meta.color} size="small" />
+                                                </TableCell>
+                                            </TableRow>
+                                        );
+                                    })}
                                     <TableRow sx={{ bgcolor: 'action.selected' }}>
                                         <TableCell sx={{ fontWeight: 700 }}>Total</TableCell>
                                         <TableCell sx={{ fontWeight: 700 }}>{fmt(installmentTotal)}</TableCell>
@@ -647,7 +662,6 @@ function BookingForm({
                     </CardContent>
                 </Card>
             )}
-
             <Box sx={{ mt: 1, textAlign: { xs: 'center', md: 'right' } }}>
                 <LoadingButton
                     variant="contained"
