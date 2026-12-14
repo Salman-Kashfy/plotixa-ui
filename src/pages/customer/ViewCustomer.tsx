@@ -34,6 +34,8 @@ import {
     PERMISSIONS, ROUTES, TOKEN_STATUS, TOKEN_STATUS_COLOR,
 } from '../../utils/constants';
 
+import { displayAmount } from '../../utils/format';
+
 type TabPanelProps = {
     active: boolean;
     children: React.ReactNode;
@@ -510,11 +512,7 @@ function CustomerBookings({
 
     const formatDate = (value?: string | null) =>
         value ? dayjs(value).format('D MMM YYYY') : '—';
-    const formatAmount = (value?: string | number | null) =>
-        `${currencyCode} ${Number(value || 0).toLocaleString(undefined, {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-        })}`;
+
     const installmentType = (installment: any) =>
         installment.type
             || (installment.installmentNumber % 4 === 0 ? 'monthly+quaterlly' : 'monthly');
@@ -580,18 +578,18 @@ function CustomerBookings({
                                     ['Plot', `Plot ${booking.plot?.plotNo || '—'}`],
                                     ['Customer', `${booking.customer?.firstName || ''} ${booking.customer?.lastName || ''}`.trim() || '—'],
                                     ['Due Day of Month', booking.dueDayOfMonth ?? '—'],
-                                    ['Plot Price', formatAmount(booking.plotPrice)],
-                                    ['Token Amount', formatAmount(booking.tokenAmount)],
-                                    ['Booking Amount', formatAmount(booking.bookingAmount)],
-                                    ['Allocation Amount', formatAmount(booking.allocationAmount)],
-                                    ['Confirmation Amount', formatAmount(booking.confirmationAmount)],
-                                    ['Start of Work Amount', formatAmount(booking.startOfWorkAmount)],
-                                    ['On Possession Amount', formatAmount(booking.onPossessionAmount)],
-                                    ['Quarterly Amount', formatAmount(booking.quarterlyAmount)],
-                                    ['Total Upfront', formatAmount(booking.totalUpfront)],
-                                    ['Remaining Amount', formatAmount(booking.remainingAmount)],
+                                    ['Plot Price', displayAmount(currencyCode, booking.plotPrice)],
+                                    ['Token Amount', displayAmount(currencyCode, booking.tokenAmount)],
+                                    ['Booking Amount', displayAmount(currencyCode, booking.bookingAmount)],
+                                    ['Allocation Amount', displayAmount(currencyCode, booking.allocationAmount)],
+                                    ['Confirmation Amount', displayAmount(currencyCode, booking.confirmationAmount)],
+                                    ['Start of Work Amount', displayAmount(currencyCode, booking.startOfWorkAmount)],
+                                    ['On Possession Amount', displayAmount(currencyCode, booking.onPossessionAmount)],
+                                    ['Quarterly Amount', displayAmount(currencyCode, booking.quarterlyAmount)],
+                                    ['Total Upfront', displayAmount(currencyCode, booking.totalUpfront)],
+                                    ['Remaining Amount', displayAmount(currencyCode, booking.remainingAmount)],
                                     ['Tenure', `${booking.tenureMonths || 0} months`],
-                                    ['Monthly Installment', formatAmount(booking.monthlyInstallment)],
+                                    ['Monthly Installment', displayAmount(currencyCode, booking.monthlyInstallment)],
                                     ['Status', booking.status || '—'],
                                     ['Created At', formatDate(booking.createdAt)],
                                 ].map(([label, value]) => (
@@ -619,7 +617,7 @@ function CustomerBookings({
                                                     dueDate: formatDate(installment.dueDate),
                                                     paidDate: formatDate(installment.paidDate),
                                                     type: installmentType(installment),
-                                                    amount: formatAmount(installment.amount),
+                                                    amount: displayAmount(currencyCode, installment.amount),
                                                     status: (
                                                         <Chip
                                                             label={installment.status}
@@ -677,7 +675,7 @@ function CustomerBookings({
                                                         <TableCell sx={{ whiteSpace: 'nowrap' }}>{formatDate(installment.paidDate)}</TableCell>
                                                         <TableCell sx={{ whiteSpace: 'nowrap' }}>{installmentType(installment)}</TableCell>
                                                         <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
-                                                            {formatAmount(installment.amount)}
+                                                            {displayAmount(currencyCode, installment.amount)}
                                                         </TableCell>
                                                         <TableCell align="right">
                                                             <Chip
@@ -731,7 +729,7 @@ function CustomerBookings({
                 handleDialogClose={() => !paying && setPaymentTarget(null)}
                 title={'Pay Installment'}
                 body={paymentTarget
-                ? <>Pay installment {paymentTarget.installment.installmentNumber} — <strong>{formatDate(paymentTarget.installment.dueDate)}</strong> ({formatAmount(paymentTarget.installment.amount)})</>
+                ? <>Pay installment {paymentTarget.installment.installmentNumber} — <strong>{formatDate(paymentTarget.installment.dueDate)}</strong> ({displayAmount(currencyCode, paymentTarget.installment.amount)})</>
                 : ''}
                 dialogBtnLoading={paying}
                 dialogBtnLabel="Pay"
