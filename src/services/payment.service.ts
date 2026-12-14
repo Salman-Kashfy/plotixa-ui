@@ -1,9 +1,39 @@
 import { apiUrl, constants } from '../utils/constants';
 import { GET, POST } from './api.service.wrapper';
+export enum PaymentType {
+    token = 'token',
+    booking = 'booking',
+    installment = 'installment',
+    allocation = 'allocation',
+    confirmation = 'confirmation',
+    start_of_work = 'start_of_work',
+    possession = 'possession',
+}
 
+export const PaymentTypeLabel: Record<PaymentType, string> = {
+    [PaymentType.token]: 'Token',
+    [PaymentType.booking]: 'Booking',
+    [PaymentType.installment]: 'Installment',
+    [PaymentType.allocation]: 'Allocation',
+    [PaymentType.confirmation]: 'Confirmation',
+    [PaymentType.start_of_work]: 'Start of Work',
+    [PaymentType.possession]: 'Possession',
+};
+
+export enum PossessionStatus {
+    installments = 'installments',
+    post_installments = 'post_installments',
+    paid = 'paid',
+}
+
+export const PossessionStatusLabel: Record<PossessionStatus, string> = {
+    [PossessionStatus.installments]: 'Installments',
+    [PossessionStatus.post_installments]: 'After Installments',
+    [PossessionStatus.paid]: 'Paid',
+};
 export type Payment = {
     uuid: string;
-    type: string;
+    type: PaymentType;
     status: string;
     amount: string;
     createdAt: string;

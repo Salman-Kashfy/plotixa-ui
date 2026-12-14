@@ -27,7 +27,7 @@ import ListingCard from '../../components/ListingCard';
 import { GetCustomer, type Customer } from '../../services/customer.service';
 import { GetBookings, GetInstallments } from '../../services/booking.service';
 import { GetTokens, UpsertToken, RefundToken, getTokenExpiresInDays } from '../../services/token.service';
-import { GetPayments, PayInstallment, type Payment } from '../../services/payment.service';
+import { GetPayments, PayInstallment, type Payment, PossessionStatus,PossessionStatusLabel, PaymentTypeLabel } from '../../services/payment.service';
 import { hasPermission } from '../../utils/permissions';
 import TokenForm from '../token/TokenForm';
 import {
@@ -584,7 +584,8 @@ function CustomerBookings({
                                     ['Allocation Amount', displayAmount(currencyCode, booking.allocationAmount)],
                                     ['Confirmation Amount', displayAmount(currencyCode, booking.confirmationAmount)],
                                     ['Start of Work Amount', displayAmount(currencyCode, booking.startOfWorkAmount)],
-                                    ['On Possession Amount', displayAmount(currencyCode, booking.onPossessionAmount)],
+                                    ['Possession Payment', PossessionStatusLabel[booking.possessionAmountStatus as keyof typeof PossessionStatus]],
+                                    ['Possession Amount', booking.possessionAmountStatus === PossessionStatus.installments ? `-` : displayAmount(currencyCode, booking.onPossessionAmount)],
                                     ['Quarterly Amount', displayAmount(currencyCode, booking.quarterlyAmount)],
                                     ['Total Upfront', displayAmount(currencyCode, booking.totalUpfront)],
                                     ['Remaining Amount', displayAmount(currencyCode, booking.remainingAmount)],
@@ -765,8 +766,12 @@ function CustomerPayments({ customer }: { customer: Customer }) {
         setLoading(true);
         setError('');
         GetPayments({ page: page + 1, perPage: 20 }, projectUuid, filters)
-            .then((response) => {
+            .then((response:any) => {
                 if (!active) return;
+                response.list = response.list.map((payment:any) => ({
+                    ...payment,
+                    type: PaymentTypeLabel[payment.type as keyof typeof PaymentTypeLabel]
+                }));
                 setPayments(response.list);
                 setTotal(response.pagination.total);
             })
