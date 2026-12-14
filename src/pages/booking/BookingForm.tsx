@@ -4,7 +4,7 @@ import {
     FormControl, InputLabel, Select, MenuItem, FormHelperText,
     InputAdornment, Divider,
     Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
-    Chip, Alert, Switch, FormControlLabel, alpha,
+    Chip, Alert, Switch, FormControlLabel, FormLabel, Radio, RadioGroup, alpha,
 } from '@mui/material';
 import Grid from '@mui/material/Grid2';
 import LoadingButton from '@mui/lab/LoadingButton';
@@ -45,8 +45,12 @@ const PAY_FLAGS = [
     { name: 'payAllocation', label: 'Allocation Paid' },
     { name: 'payConfirmation', label: 'Confirmation Paid' },
     { name: 'payStartOfWork', label: 'Start of Work Paid' },
-    { name: 'payPossession', label: 'On Possession Paid' },
 ] as const;
+
+const POSSESSION_OPTIONS = [
+    { value: false, label: 'Installments' },
+    { value: true, label: 'After Installments' },
+];
 
 type TypeColor = 'default' | 'warning' | 'info' | 'secondary' | 'success';
 
@@ -129,6 +133,7 @@ function BookingForm({
     });
 
     const watched = useWatch({ control });
+    const possessionAfterInstallments = Boolean(watched.payPossession);
 
     useEffect(() => {
         let active = true;
@@ -224,7 +229,7 @@ function BookingForm({
         && watched.allocationAmount !== ''
         && watched.confirmationAmount !== ''
         && watched.startOfWorkAmount !== ''
-        && watched.onPossessionAmount !== ''
+        && (!possessionAfterInstallments || watched.onPossessionAmount !== '')
         && watched.quarterlyAmount !== ''
         && n(watched.tenure) > 0,
     );
@@ -250,7 +255,7 @@ function BookingForm({
     ]);
 
     const fixedTotal = n(watched.tokenAmount) + n(watched.bookingAmount) + n( Boolean(watched.payAllocation) ? watched.allocationAmount : 0)
-        + n(Boolean(watched.payConfirmation) ? watched.confirmationAmount : 0) + n(Boolean(watched.payStartOfWork) ? watched.startOfWorkAmount : 0) + n(Boolean(watched.payPossession) ? watched.onPossessionAmount : 0);
+        + n(Boolean(watched.payConfirmation) ? watched.confirmationAmount : 0) + n(Boolean(watched.payStartOfWork) ? watched.startOfWorkAmount : 0) + n(possessionAfterInstallments ? watched.onPossessionAmount : 0);
     const installmentTotal = installments.reduce((s, r) => s + r.amount, 0);
     const grandTotal = fixedTotal + installmentTotal;
 
@@ -274,14 +279,14 @@ function BookingForm({
             allocationAmount: n(watched.allocationAmount),
             confirmationAmount: n(watched.confirmationAmount),
             startOfWorkAmount: n(watched.startOfWorkAmount),
-            onPossessionAmount: n(watched.onPossessionAmount),
+            onPossessionAmount: possessionAfterInstallments ? n(watched.onPossessionAmount) : 0,
             quarterlyAmount: n(watched.quarterlyAmount),
             tenure: n(watched.tenure),
             dueDayOfMonth: n(watched.dueDayOfMonth),
             payAllocation: Boolean(watched.payAllocation),
             payConfirmation: Boolean(watched.payConfirmation),
             payStartOfWork: Boolean(watched.payStartOfWork),
-            payPossession: Boolean(watched.payPossession),
+            payPossession: possessionAfterInstallments,
         }).then((response) => {
             if (!response.status) {
                 setInstallments([]);
@@ -299,6 +304,7 @@ function BookingForm({
         if (!hasTokenUuid) return;
         setSubmitError('');
         setSubmitLoading(true);
+        const payPossession = Boolean(formData.payPossession);
         try {
             const response = await CreateBooking({
                 ...(projectUuid ? { projectUuid } : {}),
@@ -311,14 +317,14 @@ function BookingForm({
                 allocationAmount: n(formData.allocationAmount),
                 confirmationAmount: n(formData.confirmationAmount),
                 startOfWorkAmount: n(formData.startOfWorkAmount),
-                onPossessionAmount: n(formData.onPossessionAmount),
+                onPossessionAmount: payPossession ? n(formData.onPossessionAmount) : 0,
                 quarterlyAmount: n(formData.quarterlyAmount),
                 tenure: n(formData.tenure),
                 dueDayOfMonth: n(formData.dueDayOfMonth),
                 payAllocation: Boolean(formData.payAllocation),
                 payConfirmation: Boolean(formData.payConfirmation),
                 payStartOfWork: Boolean(formData.payStartOfWork),
-                payPossession: Boolean(formData.payPossession),
+                payPossession,
             });
             if (!response.status) {
                 setSubmitError(response.message || 'Failed to create booking.');
@@ -495,7 +501,39 @@ function BookingForm({
                         {amountField('allocationAmount', 'Allocation Amount')}
                         {amountField('confirmationAmount', 'Confirmation Amount')}
                         {amountField('startOfWorkAmount', 'Start of Work Amount')}
-                        {amountField('onPossessionAmount', 'On Possession Amount')}
+
+                        {/* Possession: radios, then amount only when "After Installments" */}
+                        <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+                            <Controller
+                                name="payPossession"
+                                control={control}
+                                render={({ field }) => (
+                                    <FormControl>
+                                        <FormLabel>On Possession</FormLabel>
+                                        <RadioGroup
+                                            row
+                                            value={String(Boolean(field.value))}
+                                            onChange={(e) => {
+                                                const next = e.target.value === 'true';
+                                                field.onChange(next);
+                                                if (!next) setValue('onPossessionAmount', '');
+                                            }}
+                                        >
+                                            {POSSESSION_OPTIONS.map((opt) => (
+                                                <FormControlLabel
+                                                    key={String(opt.value)}
+                                                    value={String(opt.value)}
+                                                    control={<Radio size="small" />}
+                                                    label={opt.label}
+                                                />
+                                            ))}
+                                        </RadioGroup>
+                                    </FormControl>
+                                )}
+                            />
+                        </Grid>
+                        {possessionAfterInstallments && amountField('onPossessionAmount', 'On Possession Amount')}
+
                         {amountField('quarterlyAmount', 'Quarterly Amount')}
 
                         <Grid size={{ xs: 12, sm: 6, md: 4 }}>
