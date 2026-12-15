@@ -1,7 +1,7 @@
 import { useCallback, useContext, useEffect, useState } from 'react';
 import {
     Chip, CircularProgress, FormControl, FormHelperText, InputAdornment,
-    InputLabel, MenuItem, Select, TextField,
+    InputLabel, MenuItem, Select, TextField, Box,
 } from '@mui/material';
 import Autocomplete from '@mui/material/Autocomplete';
 import Grid from '@mui/material/Grid2';
@@ -13,6 +13,7 @@ import { GetBlocks } from '../../services/block.service';
 import { GetCategories } from '../../services/category.service';
 import { GetCustomers, type Customer } from '../../services/customer.service';
 import { GetPlots } from '../../services/plot.service';
+import { PaymentMethod } from '../../services/payment.service';
 import { TOKEN_STATUS, TOKEN_STATUS_COLOR } from '../../utils/constants';
 
 type Props = {
@@ -83,6 +84,9 @@ function TokenForm({
         amount: '',
         validForDays: 7,
         status: TOKEN_STATUS.ACTIVE as TOKEN_STATUS,
+        paymentMethod: '',
+        transactionNo: '',
+        chequeNo: '',
     };
 
     const { control, handleSubmit, reset, setValue, watch } = useForm({
@@ -92,6 +96,7 @@ function TokenForm({
 
     const blockUuid = watch('blockUuid');
     const categoryUuid = watch('categoryUuid');
+    const paymentMethod = watch('paymentMethod');
 
     const searchCustomers = useCallback((search: string) => {
         if (!search.trim() || !projectUuid) {
@@ -170,6 +175,9 @@ function TokenForm({
             amount: data.amount ?? '',
             validForDays: 7,
             status: data.status || TOKEN_STATUS.ACTIVE,
+            paymentMethod: data.paymentMethod || '',
+            transactionNo: data.transactionNo || '',
+            chequeNo: data.chequeNo || '',
         });
     }, [data, reset]);
 
@@ -186,6 +194,16 @@ function TokenForm({
             payload.status = formData.status;
         } else {
             payload.validForDays = Number(formData.validForDays);
+        }
+
+        if (formData.paymentMethod) {
+            payload.paymentMethod = formData.paymentMethod;
+            if (formData.paymentMethod === PaymentMethod.online && formData.transactionNo) {
+                payload.transactionNo = formData.transactionNo;
+            }
+            if (formData.paymentMethod === PaymentMethod.cheque && formData.chequeNo) {
+                payload.chequeNo = formData.chequeNo;
+            }
         }
 
         callback(payload);
@@ -420,6 +438,59 @@ function TokenForm({
                                             value={field.value}
                                             label="Valid For (Days)"
                                             inputProps={{ step: '1', min: '7' }}
+                                        />
+                                    )}
+                                />
+                            </Grid>
+                        )}
+
+                        <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+                            <Controller
+                                name="paymentMethod"
+                                control={control}
+                                render={({ field, fieldState: { error } }) => (
+                                    <FormControl variant="standard" fullWidth error={!!error}>
+                                        <InputLabel>Payment Method</InputLabel>
+                                        <Select {...field} label="Payment Method">
+                                            <MenuItem value={PaymentMethod.cash}>Cash</MenuItem>
+                                            <MenuItem value={PaymentMethod.online}>Online</MenuItem>
+                                            <MenuItem value={PaymentMethod.cheque}>Cheque</MenuItem>
+                                        </Select>
+                                    </FormControl>
+                                )}
+                            />
+                        </Grid>
+
+                        {paymentMethod === PaymentMethod.online && (
+                            <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+                                <Controller
+                                    name="transactionNo"
+                                    control={control}
+                                    render={({ field, fieldState: { error } }) => (
+                                        <FormInput
+                                            fullWidth
+                                            error={error}
+                                            field={field}
+                                            value={field.value}
+                                            label="Transaction Number"
+                                        />
+                                    )}
+                                />
+                            </Grid>
+                        )}
+
+                        {paymentMethod === PaymentMethod.cheque && (
+                            <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+                                <Controller
+                                    name="chequeNo"
+                                    control={control}
+                                    render={({ field, fieldState: { error } }) => (
+                                        <FormInput
+                                            fullWidth
+                                            error={error}
+                                            field={field}
+                                            value={field.value}
+                                            label="Cheque Number"
                                         />
                                     )}
                                 />

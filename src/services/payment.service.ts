@@ -31,6 +31,13 @@ export const PossessionStatusLabel: Record<PossessionStatus, string> = {
     [PossessionStatus.post_installments]: 'After Installments',
     [PossessionStatus.paid]: 'Paid',
 };
+
+export enum PaymentMethod {
+    cash = 'cash',
+    online = 'online',
+    cheque = 'cheque',
+}
+
 export type Payment = {
     uuid: string;
     type: PaymentType;

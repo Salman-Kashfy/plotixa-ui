@@ -18,6 +18,9 @@ export type UpsertTokenRequest = {
     status?: TokenStatus;
     uuid?: string;
     validForDays?: number;
+    paymentMethod?: string;
+    transactionNo?: string;
+    chequeNo?: string;
 };
 
 export const GetTokens = async (
