@@ -23,6 +23,7 @@ type FormValues = {
     endPlotNo: string;
     price: string;
     area: string;
+    secondHalfPerc: string;
 };
 
 type Props = {
@@ -54,6 +55,7 @@ function CreatePlotForm({ callback, btnLabel, loading }: Props) {
             endPlotNo: '',
             price: '',
             area: '',
+            secondHalfPerc: '',
         },
     });
 
@@ -88,7 +90,7 @@ function CreatePlotForm({ callback, btnLabel, loading }: Props) {
     };
 
     const handlePasteEstimatedPrice = () => {
-        setValue('price', String(estimatedPrice));
+        setValue('price', String(estimatedPrice), { shouldValidate: true, shouldDirty: true });
     };
 
     const onSubmit = (formData: FormValues) => {
@@ -232,6 +234,27 @@ function CreatePlotForm({ callback, btnLabel, loading }: Props) {
                                                 </InputAdornment>
                                             ),
                                         }}
+                                    />
+                                )}
+                            />
+                        </Grid>
+                        <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+                            <Controller
+                                name="secondHalfPerc"
+                                control={control}
+                                rules={{
+                                    min: { value: 0, message: 'Must be at least 0' },
+                                    max: { value: 100, message: 'Must be at most 100' },
+                                }}
+                                render={({ field, fieldState: { error } }) => (
+                                    <FormInput
+                                        fullWidth
+                                        type="number"
+                                        error={error}
+                                        field={field}
+                                        value={field.value}
+                                        label="Second Half (%)"
+                                        params={{ inputProps: { step: '1', min: '0', max: '100' } }}
                                     />
                                 )}
                             />
