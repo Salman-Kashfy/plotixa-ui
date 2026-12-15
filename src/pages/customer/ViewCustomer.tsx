@@ -29,14 +29,10 @@ import ListingCard from '../../components/ListingCard';
 import { GetCustomer, type Customer } from '../../services/customer.service';
 import { GetBookings, GetInstallments } from '../../services/booking.service';
 import { GetTokens, UpsertToken, RefundToken, getTokenExpiresInDays } from '../../services/token.service';
-import { GetPayments, PayInstallment, type Payment, PossessionStatus,PossessionStatusLabel, PaymentTypeLabel, PaymentMethod, GetPayment } from '../../services/payment.service';
+import { GetPayments, PayInstallment, type Payment, PossessionStatus,PossessionStatusLabel, PaymentTypeLabel, PaymentMethod, GetPayment, PaymentMethodLabel, PaymentType } from '../../services/payment.service';
 import { hasPermission } from '../../utils/permissions';
 import TokenForm from '../token/TokenForm';
-import {
-    PERMISSIONS, ROUTES, TOKEN_STATUS, TOKEN_STATUS_COLOR,
-} from '../../utils/constants';
-import KeyboardArrowUp from '@mui/icons-material/KeyboardArrowUp';
-import KeyboardArrowDown from '@mui/icons-material/KeyboardArrowDown';
+import {PERMISSIONS, ROUTES, TOKEN_STATUS, TOKEN_STATUS_COLOR,} from '../../utils/constants';
 import { displayAmount } from '../../utils/format';
 
 type TabPanelProps = {
@@ -743,6 +739,17 @@ function CustomerBookings({
     );
 }
 
+const DetailItem = ({ label, value }: { label: string; value: React.ReactNode }) => (
+    <Box>
+        <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+            {label}
+        </Typography>
+        <Typography variant="body2" fontWeight={500}>
+            {value || '—'}
+        </Typography>
+    </Box>
+);
+
 function CustomerPayments({ customer }: { customer: Customer }) {
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('md'));
@@ -759,8 +766,10 @@ function CustomerPayments({ customer }: { customer: Customer }) {
     const [error, setError] = useState('');
     const [expandedId, setExpandedId] = useState<string | null>(null);
     const [detailLoading, setDetailLoading] = useState(false);
+    const [detailError, setDetailError] = useState(false);
     const [detailData, setDetailData] = useState<Payment | null>(null);
     const detailCacheRef = useRef(new Map<string, Payment>());
+    const expandedIdRef = useRef<string | null>(null);
 
     useEffect(() => {
         let active = true;
@@ -773,14 +782,11 @@ function CustomerPayments({ customer }: { customer: Customer }) {
         setLoading(true);
         setError('');
         setExpandedId(null);
+        expandedIdRef.current = null;
         detailCacheRef.current.clear();
         GetPayments({ page: page + 1, perPage: 20 }, projectUuid, filters)
-            .then((response:any) => {
+            .then((response: any) => {
                 if (!active) return;
-                response.list = response.list.map((payment:any) => ({
-                    ...payment,
-                    type: PaymentTypeLabel[payment.type as keyof typeof PaymentTypeLabel]
-                }));
                 setPayments(response.list);
                 setTotal(response.pagination.total);
             })
@@ -800,31 +806,37 @@ function CustomerPayments({ customer }: { customer: Customer }) {
     };
 
     const handleExpandRow = (paymentId: string) => {
-        const isExpanding = expandedId !== paymentId;
-        
-        if (isExpanding) {
-            if (detailCacheRef.current.has(paymentId)) {
-                setDetailData(detailCacheRef.current.get(paymentId) || null);
-                setExpandedId(paymentId);
-            } else {
-                setDetailLoading(true);
-                setExpandedId(paymentId);
-                GetPayment(paymentId, projectUuid)
-                    .then((data) => {
-                        detailCacheRef.current.set(paymentId, data);
-                        setDetailData(data);
-                    })
-                    .catch(() => {
-                        setDetailData(null);
-                    })
-                    .finally(() => {
-                        setDetailLoading(false);
-                    });
-            }
-        } else {
+        if (expandedId === paymentId) {
+            // Keep detailData so the collapse animation doesn't flash an error
             setExpandedId(null);
-            setDetailData(null);
+            expandedIdRef.current = null;
+            return;
         }
+
+        setExpandedId(paymentId);
+        expandedIdRef.current = paymentId;
+        setDetailError(false);
+
+        const cached = detailCacheRef.current.get(paymentId);
+        if (cached) {
+            setDetailData(cached);
+            setDetailLoading(false);
+            return;
+        }
+
+        setDetailData(null);
+        setDetailLoading(true);
+        GetPayment(paymentId, projectUuid)
+            .then((data) => {
+                detailCacheRef.current.set(paymentId, data);
+                if (expandedIdRef.current === paymentId) setDetailData(data);
+            })
+            .catch(() => {
+                if (expandedIdRef.current === paymentId) setDetailError(true);
+            })
+            .finally(() => {
+                if (expandedIdRef.current === paymentId) setDetailLoading(false);
+            });
     };
 
     const columns = [
@@ -838,14 +850,10 @@ function CustomerPayments({ customer }: { customer: Customer }) {
 
     const rows = payments.map((payment) => ({
         id: payment.uuid,
-        type: payment.type
-            ? payment.type.charAt(0).toUpperCase() + payment.type.slice(1).toLowerCase()
-            : '—',
-        paymentMethod: payment.paymentMethod
-            ? payment.paymentMethod.charAt(0).toUpperCase() + payment.paymentMethod.slice(1).toLowerCase()
-            : '—',
+        type: PaymentTypeLabel[payment.type],
+        paymentMethod: PaymentMethodLabel[payment.paymentMethod],
         plot: `Plot ${payment.plot?.plotNo || '—'}`,
-        amount: `${currencyCode} ${Number(payment.amount || 0).toLocaleString()}`,
+        amount: displayAmount(currencyCode, payment.amount),
         status: (
             <Chip
                 label={payment.status}
@@ -857,59 +865,81 @@ function CustomerPayments({ customer }: { customer: Customer }) {
     }));
 
     const renderDetails = (payment: Payment | null) => {
+        const container = {
+            m: 1.5,
+            p: 2,
+            borderRadius: 1,
+            bgcolor: 'action.hover',
+        };
+
         if (detailLoading) {
             return (
-                <Box sx={{ p: 2, display: 'flex', justifyContent: 'center' }}>
-                    <CircularProgress size={24} />
+                <Box sx={{ ...container, display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 96 }}>
+                    <CircularProgress size={28} />
                 </Box>
             );
         }
 
-        if (!payment) {
+        if (detailError) {
             return (
-                <Box sx={{ p: 2 }}>
-                    <Typography variant="body2" color="error">Unable to load payment details</Typography>
+                <Box sx={container}>
+                    <Typography variant="body2" color="error">
+                        Unable to load payment details
+                    </Typography>
                 </Box>
             );
         }
+
+        if (!payment) return null;
+        const customerName =
+            `${payment.customer?.firstName || ''} ${payment.customer?.lastName || ''}`.trim() || '—';
 
         return (
-            <Box sx={{ p: 2 }}>
-                <Stack spacing={1}>
-                    <Typography variant="body2">
-                        <strong>Type:</strong> {payment.type || '—'}
-                    </Typography>
-                    <Typography variant="body2">
-                        <strong>Payment Method:</strong> {payment.paymentMethod
-                            ? payment.paymentMethod.charAt(0).toUpperCase() + payment.paymentMethod.slice(1).toLowerCase()
-                            : '—'}
-                    </Typography>
+            <Box sx={container}>
+                <Grid container spacing={2}>
+                    <Grid size={{ xs: 6, md: 3 }}>
+                        <DetailItem label="Customer" value={customerName} />
+                    </Grid>
+                    <Grid size={{ xs: 6, md: 3 }}>
+                        <DetailItem label="Plot" value={`Plot ${payment.plot?.plotNo || '—'}`} />
+                    </Grid>
+                    <Grid size={{ xs: 6, md: 3 }}>
+                        <DetailItem
+                            label="Amount"
+                            value={displayAmount(currencyCode, payment.amount)}
+                        />
+                    </Grid>
+                    <Grid size={{ xs: 6, md: 3 }}>
+                        <DetailItem label="Status" value={payment.status} />
+                    </Grid>
+                </Grid>
+
+                <Divider sx={{ my: 2 }} />
+
+                <Grid container spacing={2}>
+                    <Grid size={{ xs: 6, md: 3 }}>
+                        <DetailItem label="Type" value={PaymentTypeLabel[payment.type]} />
+                    </Grid>
+                    <Grid size={{ xs: 6, md: 3 }}>
+                        <DetailItem label="Payment Method" value={PaymentMethodLabel[payment.paymentMethod]} />
+                    </Grid>
                     {payment.paymentMethod === PaymentMethod.online ? (
-                        <Typography variant="body2">
-                            <strong>Transaction No:</strong> {payment.transactionNo || '—'}
-                        </Typography>
+                        <Grid size={{ xs: 6, md: 3 }}>
+                            <DetailItem label="Transaction No" value={payment.transactionNo} />
+                        </Grid>
                     ) : null}
                     {payment.paymentMethod === PaymentMethod.cheque ? (
-                        <Typography variant="body2">
-                            <strong>Cheque No:</strong> {payment.chequeNo || '—'}
-                        </Typography>
+                        <Grid size={{ xs: 6, md: 3 }}>
+                            <DetailItem label="Cheque No" value={payment.chequeNo} />
+                        </Grid>
                     ) : null}
-                    <Typography variant="body2">
-                        <strong>Amount:</strong> {`${currencyCode} ${Number(payment.amount || 0).toLocaleString()}`}
-                    </Typography>
-                    <Typography variant="body2">
-                        <strong>Status:</strong> {payment.status || '—'}
-                    </Typography>
-                    <Typography variant="body2">
-                        <strong>Plot:</strong> Plot {payment.plot?.plotNo || '—'}
-                    </Typography>
-                    <Typography variant="body2">
-                        <strong>Customer:</strong> {`${payment.customer?.firstName || ''} ${payment.customer?.lastName || ''}`.trim() || '—'}
-                    </Typography>
-                    <Typography variant="body2">
-                        <strong>Created:</strong> {payment.createdAt ? dayjs(payment.createdAt).format('MMM DD, YYYY HH:mm') : '—'}
-                    </Typography>
-                </Stack>
+                    <Grid size={{ xs: 6, md: 3 }}>
+                        <DetailItem
+                            label="Created"
+                            value={payment.createdAt ? dayjs(payment.createdAt).format('MMM DD, YYYY HH:mm') : '—'}
+                        />
+                    </Grid>
+                </Grid>
             </Box>
         );
     };
@@ -1037,6 +1067,7 @@ function CustomerPayments({ customer }: { customer: Customer }) {
         </Card>
     );
 }
+
 function ViewCustomer() {
     const { uuid } = useParams<{ uuid: string }>();
     const [searchParams, setSearchParams] = useSearchParams();

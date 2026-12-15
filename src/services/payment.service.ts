@@ -38,12 +38,18 @@ export enum PaymentMethod {
     cheque = 'cheque',
 }
 
+export const PaymentMethodLabel: Record<PaymentMethod, string> = {
+    [PaymentMethod.cash]: 'Cash',
+    [PaymentMethod.online]: 'Online',
+    [PaymentMethod.cheque]: 'Cheque',
+};
+
 export type Payment = {
     uuid: string;
     type: PaymentType;
     status: string;
     amount: string;
-    paymentMethod?: PaymentMethod;
+    paymentMethod: PaymentMethod;
     transactionNo?: string | null;
     chequeNo?: string | null;
     customerId?: number;

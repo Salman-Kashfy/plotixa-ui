@@ -1,4 +1,4 @@
-export const displayAmount = (currency: string, amount: number): string => {
+export const displayAmount = (currency: string, amount: number|string): string => {
     const value = Number(amount);
     if (!value) return '';
 
