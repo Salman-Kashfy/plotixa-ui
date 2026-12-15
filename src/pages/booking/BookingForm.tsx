@@ -13,6 +13,7 @@ import FormInput from '../../components/FormInput';
 import ProgressBar from '../../components/ProgressBar';
 import { GetPlots } from '../../services/plot.service';
 import { GetCategories } from '../../services/category.service';
+import { PaymentMethod } from '../../services/payment.service';
 import { AdminContext } from '../../hooks/AdminContext';
 import { TENURE_OPTIONS } from '../../utils/constants';
 import dayjs from 'dayjs';
@@ -110,9 +111,12 @@ function BookingForm({
         payConfirmation: false,
         payStartOfWork: false,
         payPossession: false,
+        paymentMethod: '',
+        transactionNo: '',
+        chequeNo: '',
     };
 
-    const { control, handleSubmit, reset, setValue } = useForm({
+    const { control, handleSubmit, reset, setValue, watch } = useForm({
         mode: 'onChange',
         defaultValues: Object.keys(data).length === 0 ? defaultValues : {
             plotId: data.plot?.uuid || data.plot?.id || '',
@@ -129,11 +133,15 @@ function BookingForm({
             payConfirmation: data.payConfirmation || false,
             payStartOfWork: data.payStartOfWork || false,
             payPossession: data.payPossession || false,
+            paymentMethod: data.paymentMethod || '',
+            transactionNo: data.transactionNo || '',
+            chequeNo: data.chequeNo || '',
         },
     });
 
     const watched = useWatch({ control });
     const possessionAfterInstallments = Boolean(watched.payPossession);
+    const paymentMethod = watched.paymentMethod;
 
     useEffect(() => {
         let active = true;
@@ -306,7 +314,7 @@ function BookingForm({
         setSubmitLoading(true);
         const payPossession = Boolean(formData.payPossession);
         try {
-            const response = await CreateBooking({
+            const payload: any = {
                 ...(projectUuid ? { projectUuid } : {}),
                 ...(data.customer?.uuid ? { customerUuid: data.customer.uuid } : {}),
                 tokenUuid: data.tokenUuid,
@@ -325,7 +333,19 @@ function BookingForm({
                 payConfirmation: Boolean(formData.payConfirmation),
                 payStartOfWork: Boolean(formData.payStartOfWork),
                 payPossession,
-            });
+            };
+
+            if (formData.paymentMethod) {
+                payload.paymentMethod = formData.paymentMethod;
+                if (formData.paymentMethod === PaymentMethod.online && formData.transactionNo) {
+                    payload.transactionNo = formData.transactionNo;
+                }
+                if (formData.paymentMethod === PaymentMethod.cheque && formData.chequeNo) {
+                    payload.chequeNo = formData.chequeNo;
+                }
+            }
+
+            const response = await CreateBooking(payload);
             if (!response.status) {
                 setSubmitError(response.message || 'Failed to create booking.');
                 return;
@@ -580,6 +600,66 @@ function BookingForm({
                                 )}
                             />
                         </Grid>
+
+                        <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+                            <Controller
+                                name="paymentMethod"
+                                control={control}
+                                render={({ field, fieldState: { error } }) => (
+                                    <FormControl variant="standard" fullWidth error={!!error}>
+                                        <InputLabel>Payment Method</InputLabel>
+                                        <Select {...field} label="Payment Method">
+                                            <MenuItem value=""><em>None</em></MenuItem>
+                                            <MenuItem value={PaymentMethod.cash}>Cash</MenuItem>
+                                            <MenuItem value={PaymentMethod.online}>Online</MenuItem>
+                                            <MenuItem value={PaymentMethod.cheque}>Cheque</MenuItem>
+                                        </Select>
+                                    </FormControl>
+                                )}
+                            />
+                        </Grid>
+
+                        {paymentMethod === PaymentMethod.online && (
+                            <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+                                <Controller
+                                    name="transactionNo"
+                                    control={control}
+                                    rules={{
+                                        required: { value: true, message: 'Transaction no. is required' },
+                                    }}
+                                    render={({ field, fieldState: { error } }) => (
+                                        <FormInput
+                                            fullWidth
+                                            error={error}
+                                            field={field}
+                                            value={field.value}
+                                            label="Transaction no."
+                                        />
+                                    )}
+                                />
+                            </Grid>
+                        )}
+
+                        {paymentMethod === PaymentMethod.cheque && (
+                            <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+                                <Controller
+                                    name="chequeNo"
+                                    rules={{
+                                        required: { value: true, message: 'Cheque no. is required' },
+                                    }}
+                                    control={control}
+                                    render={({ field, fieldState: { error } }) => (
+                                        <FormInput
+                                            fullWidth
+                                            error={error}
+                                            field={field}
+                                            value={field.value}
+                                            label="Cheque no."
+                                        />
+                                    )}
+                                />
+                            </Grid>
+                        )}
                     </Grid>
                     {/* ── Payment Status Switches (bottom of form) ── */}
                     <Grid container spacing={2}>

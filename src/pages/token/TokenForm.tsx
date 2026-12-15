@@ -497,7 +497,7 @@ function TokenForm({
                                             error={error}
                                             field={field}
                                             value={field.value}
-                                            label="Transaction Number"
+                                            label="Transaction no."
                                         />
                                     )}
                                 />
@@ -515,7 +515,7 @@ function TokenForm({
                                             error={error}
                                             field={field}
                                             value={field.value}
-                                            label="Cheque Number"
+                                            label="Cheque no."
                                         />
                                     )}
                                 />
