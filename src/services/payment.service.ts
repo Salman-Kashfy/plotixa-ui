@@ -100,7 +100,7 @@ export const GetPayments = async (
 
 export const GetPayment = async (uuid: string, projectUuid: string): Promise<Payment> => {
     const response: any = await GET(`${apiUrl.payments}/${encodeURIComponent(uuid)}`, { projectUuid });
-    return response?.status && response.data ? response.data : {};
+    return response?.status && response.data ? response.data : ({} as Payment);
 };
 
 export type PayInstallmentPayload = {
