@@ -1,6 +1,6 @@
 import {Box, LinearProgress} from "@mui/material";
 
-const ProgressBar = ({formLoader,children}) =>{
+const ProgressBar = ({formLoader}: {formLoader: boolean}) =>{
     return (
         <Box sx={{height: '4px'}}>
             { formLoader ? <LinearProgress/> : <></> }

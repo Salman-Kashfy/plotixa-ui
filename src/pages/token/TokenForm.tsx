@@ -1,7 +1,7 @@
 import { useCallback, useContext, useEffect, useState } from 'react';
 import {
-    Chip, CircularProgress, FormControl, FormHelperText, InputAdornment,
-    InputLabel, MenuItem, Select, TextField, Box,
+    Checkbox, Chip, CircularProgress, FormControl, FormControlLabel,
+    FormHelperText, InputAdornment, InputLabel, MenuItem, Select, TextField,
 } from '@mui/material';
 import Autocomplete from '@mui/material/Autocomplete';
 import Grid from '@mui/material/Grid2';
@@ -82,6 +82,7 @@ function TokenForm({
         categoryUuid: '',
         plotUuid: '',
         amount: '',
+        isSecondHalf: false,
         validForDays: 7,
         status: TOKEN_STATUS.ACTIVE as TOKEN_STATUS,
         paymentMethod: '',
@@ -173,6 +174,7 @@ function TokenForm({
             categoryUuid: data.plot?.category?.uuid || data.plot?.category?.id || '',
             plotUuid: data.plot?.uuid || data.plot?.id || '',
             amount: data.amount ?? '',
+            isSecondHalf: Boolean(data.isSecondHalf),
             validForDays: 7,
             status: data.status || TOKEN_STATUS.ACTIVE,
             paymentMethod: data.paymentMethod || '',
@@ -187,6 +189,7 @@ function TokenForm({
             plotUuid: formData.plotUuid,
             customerUuid: formData.customerUuid,
             amount: Number(formData.amount),
+            isSecondHalf: Boolean(formData.isSecondHalf),
         };
 
         if (isEditing) {
@@ -386,6 +389,24 @@ function TokenForm({
                                                 <InputAdornment position="start">{currencyCode}</InputAdornment>
                                             ),
                                         } : undefined}
+                                    />
+                                )}
+                            />
+                        </Grid>
+
+                        <Grid size={{ xs: 12, sm: 6, md: 4 }} sx={{ display: 'flex', alignItems: 'center' }}>
+                            <Controller
+                                name="isSecondHalf"
+                                control={control}
+                                render={({ field }) => (
+                                    <FormControlLabel
+                                        control={
+                                            <Checkbox
+                                                checked={Boolean(field.value)}
+                                                onChange={(event) => field.onChange(event.target.checked)}
+                                            />
+                                        }
+                                        label="Second Half"
                                     />
                                 )}
                             />
