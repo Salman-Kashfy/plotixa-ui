@@ -43,6 +43,7 @@ export type Payment = {
     type: PaymentType;
     status: string;
     amount: string;
+    paymentMethod: PaymentMethod;
     createdAt: string;
     updatedAt: string;
     plot?: {

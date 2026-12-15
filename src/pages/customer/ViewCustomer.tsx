@@ -794,6 +794,7 @@ function CustomerPayments({ customer }: { customer: Customer }) {
         { id: 'type', label: 'Type', minWidth: 110 },
         { id: 'plot', label: 'Plot', minWidth: 120 },
         { id: 'amount', label: 'Amount', minWidth: 120 },
+        { id: 'paymentMethod', label: 'Payment Method', minWidth: 120 },
         { id: 'status', label: 'Status', minWidth: 100 },
         { id: 'date', label: 'Payment Date', minWidth: 140 },
     ];
@@ -802,6 +803,9 @@ function CustomerPayments({ customer }: { customer: Customer }) {
         id: payment.uuid,
         type: payment.type
             ? payment.type.charAt(0).toUpperCase() + payment.type.slice(1).toLowerCase()
+            : '—',
+        paymentMethod: payment.paymentMethod
+            ? payment.paymentMethod.charAt(0).toUpperCase() + payment.paymentMethod.slice(1).toLowerCase()
             : '—',
         plot: `Plot ${payment.plot?.plotNo || '—'}`,
         amount: `${currencyCode} ${Number(payment.amount || 0).toLocaleString()}`,

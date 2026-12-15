@@ -448,6 +448,9 @@ function TokenForm({
                             <Controller
                                 name="paymentMethod"
                                 control={control}
+                                rules={{
+                                    required: { value: true, message: 'Payment Method is required' },
+                                }}
                                 render={({ field, fieldState: { error } }) => (
                                     <FormControl variant="standard" fullWidth error={!!error}>
                                         <InputLabel>Payment Method</InputLabel>
@@ -456,6 +459,7 @@ function TokenForm({
                                             <MenuItem value={PaymentMethod.online}>Online</MenuItem>
                                             <MenuItem value={PaymentMethod.cheque}>Cheque</MenuItem>
                                         </Select>
+                                        {error && <FormHelperText sx={{ ml: 0 }}>{error.message}</FormHelperText>}
                                     </FormControl>
                                 )}
                             />
