@@ -1,10 +1,10 @@
-import { useContext, useEffect, useState, type SyntheticEvent } from 'react';
+import { useContext, useEffect, useState, type SyntheticEvent, Fragment } from 'react';
 import {
     Accordion, AccordionDetails, AccordionSummary, Alert, Box, Button, Card,
     CardContent, Chip, CircularProgress, Divider, IconButton, Stack, Tab, Tabs,
     Table, TableBody, TableCell, TableContainer, TableHead, TablePagination, TableRow, Typography,
     Dialog, DialogActions, DialogContent, DialogTitle,
-    useMediaQuery, useTheme, Tooltip,
+    useMediaQuery, useTheme, Tooltip, Collapse
 } from '@mui/material';
 import Grid from '@mui/material/Grid2';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
@@ -27,13 +27,14 @@ import ListingCard from '../../components/ListingCard';
 import { GetCustomer, type Customer } from '../../services/customer.service';
 import { GetBookings, GetInstallments } from '../../services/booking.service';
 import { GetTokens, UpsertToken, RefundToken, getTokenExpiresInDays } from '../../services/token.service';
-import { GetPayments, PayInstallment, type Payment, PossessionStatus,PossessionStatusLabel, PaymentTypeLabel } from '../../services/payment.service';
+import { GetPayments, PayInstallment, type Payment, PossessionStatus,PossessionStatusLabel, PaymentTypeLabel, PaymentMethod } from '../../services/payment.service';
 import { hasPermission } from '../../utils/permissions';
 import TokenForm from '../token/TokenForm';
 import {
     PERMISSIONS, ROUTES, TOKEN_STATUS, TOKEN_STATUS_COLOR,
 } from '../../utils/constants';
-
+import KeyboardArrowUp from '@mui/icons-material/KeyboardArrowUp';
+import KeyboardArrowDown from '@mui/icons-material/KeyboardArrowDown';
 import { displayAmount } from '../../utils/format';
 
 type TabPanelProps = {
@@ -742,7 +743,7 @@ function CustomerBookings({
 
 function CustomerPayments({ customer }: { customer: Customer }) {
     const theme = useTheme();
-    const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+    const isMobile = useMediaQuery(theme.breakpoints.down('md'));
     const adminContext: any = useContext(AdminContext);
     const projectUuid = adminContext.projectUuid || '';
     const currencyCode = adminContext.projects?.find(
@@ -754,6 +755,7 @@ function CustomerPayments({ customer }: { customer: Customer }) {
     const [total, setTotal] = useState(0);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
+    const [expandedId, setExpandedId] = useState<string | null>(null);
 
     useEffect(() => {
         let active = true;
@@ -765,6 +767,7 @@ function CustomerPayments({ customer }: { customer: Customer }) {
 
         setLoading(true);
         setError('');
+        setExpandedId(null);
         GetPayments({ page: page + 1, perPage: 20 }, projectUuid, filters)
             .then((response:any) => {
                 if (!active) return;
@@ -819,6 +822,25 @@ function CustomerPayments({ customer }: { customer: Customer }) {
         date: payment.createdAt ? dayjs(payment.createdAt).format('MMM DD, YYYY') : '—',
     }));
 
+    const renderDetails = (payment: any) => (
+        <Box sx={{ p: 2 }}>
+            <Typography variant="body2">
+                Payment Method: {payment.paymentMethod
+                    ? payment.paymentMethod.charAt(0).toUpperCase() + payment.paymentMethod.slice(1).toLowerCase()
+                    : '—'}
+            </Typography>
+            {payment.paymentMethod === PaymentMethod.online ? (
+                <Typography variant="body2">Transaction No: {payment.transactionNo || '—'}</Typography>
+            ) : null}
+            {payment.paymentMethod === PaymentMethod.cheque ? (
+                <Typography variant="body2">Cheque No: {payment.chequeNo || '—'}</Typography>
+            ) : null}
+            <Typography variant="body2">
+                Customer: {`${payment.customer?.firstName || ''} ${payment.customer?.lastName || ''}`.trim() || '—'}
+            </Typography>
+        </Box>
+    );
+
     return (
         <Card>
             <CardContent sx={{ p: { xs: 2, sm: 3 }, overflow: 'hidden' }}>
@@ -861,15 +883,32 @@ function CustomerPayments({ customer }: { customer: Customer }) {
                     </Typography>
                 ) : isMobile ? (
                     <Stack spacing={2}>
-                        {rows.map((row) => (
-                            <ListingCard key={row.id} row={row} columns={columns} />
-                        ))}
+                        {rows.map((row, index) => {
+                            const open = expandedId === row.id;
+                            return (
+                                <Box key={row.id}>
+                                    <ListingCard row={row} columns={columns} />
+                                    <Button
+                                        size="small"
+                                        fullWidth
+                                        onClick={() => setExpandedId(open ? null : row.id)}
+                                        endIcon={open ? <KeyboardArrowUp /> : <KeyboardArrowDown />}
+                                    >
+                                        {open ? 'Hide Details' : 'View Details'}
+                                    </Button>
+                                    <Collapse in={open} timeout="auto" unmountOnExit>
+                                        {renderDetails(payments[index])}
+                                    </Collapse>
+                                </Box>
+                            );
+                        })}
                     </Stack>
                 ) : (
                     <TableContainer sx={{ maxWidth: '100%', overflowX: 'auto' }}>
                         <Table stickyHeader size="small" sx={{ minWidth: 620 }}>
                             <TableHead>
                                 <TableRow>
+                                    <TableCell padding="checkbox" />
                                     {columns.map((column) => (
                                         <TableCell key={column.id} sx={{ minWidth: column.minWidth }}>
                                             {column.label}
@@ -878,13 +917,37 @@ function CustomerPayments({ customer }: { customer: Customer }) {
                                 </TableRow>
                             </TableHead>
                             <TableBody>
-                                {rows.map((row) => (
-                                    <TableRow hover key={row.id}>
-                                        {columns.map((column) => (
-                                            <TableCell key={column.id}>{row[column.id]}</TableCell>
-                                        ))}
-                                    </TableRow>
-                                ))}
+                                {rows.map((row, index) => {
+                                    const open = expandedId === row.id;
+                                    return (
+                                        <Fragment key={row.id}>
+                                            <TableRow
+                                                hover
+                                                onClick={() => setExpandedId(open ? null : row.id)}
+                                                sx={{ cursor: 'pointer', '& > td': { borderBottom: open ? 0 : undefined } }}
+                                            >
+                                                <TableCell padding="checkbox">
+                                                    <IconButton size="small">
+                                                        {open ? <KeyboardArrowUp /> : <KeyboardArrowDown />}
+                                                    </IconButton>
+                                                </TableCell>
+                                                {columns.map((column) => (
+                                                    <TableCell key={column.id}>{(row as any)[column.id]}</TableCell>
+                                                ))}
+                                            </TableRow>
+                                            <TableRow>
+                                                <TableCell
+                                                    colSpan={columns.length + 1}
+                                                    sx={{ py: 0, border: open ? undefined : 0 }}
+                                                >
+                                                    <Collapse in={open} timeout="auto" unmountOnExit>
+                                                        {renderDetails(payments[index])}
+                                                    </Collapse>
+                                                </TableCell>
+                                            </TableRow>
+                                        </Fragment>
+                                    );
+                                })}
                             </TableBody>
                         </Table>
                     </TableContainer>
@@ -901,7 +964,6 @@ function CustomerPayments({ customer }: { customer: Customer }) {
         </Card>
     );
 }
-
 function ViewCustomer() {
     const { uuid } = useParams<{ uuid: string }>();
     const [searchParams, setSearchParams] = useSearchParams();
