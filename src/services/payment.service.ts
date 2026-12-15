@@ -43,7 +43,10 @@ export type Payment = {
     type: PaymentType;
     status: string;
     amount: string;
-    paymentMethod: PaymentMethod;
+    paymentMethod?: PaymentMethod;
+    transactionNo?: string | null;
+    chequeNo?: string | null;
+    customerId?: number;
     createdAt: string;
     updatedAt: string;
     plot?: {
@@ -87,6 +90,11 @@ export const GetPayments = async (
             list: [],
             pagination: { page, perPage, total: 0, totalPages: 0 },
         };
+};
+
+export const GetPayment = async (uuid: string, projectUuid: string): Promise<Payment> => {
+    const response: any = await GET(`${apiUrl.payments}/${encodeURIComponent(uuid)}`, { projectUuid });
+    return response?.status && response.data ? response.data : {};
 };
 
 export type PayInstallmentPayload = {

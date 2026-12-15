@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState, type SyntheticEvent, Fragment } from 'react';
+import { useContext, useEffect, useState, type SyntheticEvent, Fragment, useRef } from 'react';
 import {
     Accordion, AccordionDetails, AccordionSummary, Alert, Box, Button, Card,
     CardContent, Chip, CircularProgress, Divider, IconButton, Stack, Tab, Tabs,
@@ -15,6 +15,8 @@ import { DateRange } from '@mui/x-date-pickers-pro/models';
 import LoadingButton from '@mui/lab/LoadingButton';
 import dayjs, { Dayjs } from 'dayjs';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import KeyboardArrowUp from '@mui/icons-material/KeyboardArrowUp';
+import KeyboardArrowDown from '@mui/icons-material/KeyboardArrowDown';
 import UndoIcon from '@mui/icons-material/Undo';
 import BookingIcon from '@mui/icons-material/EventAvailable';
 import { NavLink, useParams, useSearchParams } from 'react-router-dom';
@@ -27,7 +29,7 @@ import ListingCard from '../../components/ListingCard';
 import { GetCustomer, type Customer } from '../../services/customer.service';
 import { GetBookings, GetInstallments } from '../../services/booking.service';
 import { GetTokens, UpsertToken, RefundToken, getTokenExpiresInDays } from '../../services/token.service';
-import { GetPayments, PayInstallment, type Payment, PossessionStatus,PossessionStatusLabel, PaymentTypeLabel, PaymentMethod } from '../../services/payment.service';
+import { GetPayments, PayInstallment, type Payment, PossessionStatus,PossessionStatusLabel, PaymentTypeLabel, PaymentMethod, GetPayment } from '../../services/payment.service';
 import { hasPermission } from '../../utils/permissions';
 import TokenForm from '../token/TokenForm';
 import {
@@ -756,6 +758,9 @@ function CustomerPayments({ customer }: { customer: Customer }) {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
     const [expandedId, setExpandedId] = useState<string | null>(null);
+    const [detailLoading, setDetailLoading] = useState(false);
+    const [detailData, setDetailData] = useState<Payment | null>(null);
+    const detailCacheRef = useRef(new Map<string, Payment>());
 
     useEffect(() => {
         let active = true;
@@ -768,6 +773,7 @@ function CustomerPayments({ customer }: { customer: Customer }) {
         setLoading(true);
         setError('');
         setExpandedId(null);
+        detailCacheRef.current.clear();
         GetPayments({ page: page + 1, perPage: 20 }, projectUuid, filters)
             .then((response:any) => {
                 if (!active) return;
@@ -791,6 +797,34 @@ function CustomerPayments({ customer }: { customer: Customer }) {
     const handleDateRangeChange = (values: DateRange<Dayjs>) => {
         setDateRange(values);
         setPage(0);
+    };
+
+    const handleExpandRow = (paymentId: string) => {
+        const isExpanding = expandedId !== paymentId;
+        
+        if (isExpanding) {
+            if (detailCacheRef.current.has(paymentId)) {
+                setDetailData(detailCacheRef.current.get(paymentId) || null);
+                setExpandedId(paymentId);
+            } else {
+                setDetailLoading(true);
+                setExpandedId(paymentId);
+                GetPayment(paymentId, projectUuid)
+                    .then((data) => {
+                        detailCacheRef.current.set(paymentId, data);
+                        setDetailData(data);
+                    })
+                    .catch(() => {
+                        setDetailData(null);
+                    })
+                    .finally(() => {
+                        setDetailLoading(false);
+                    });
+            }
+        } else {
+            setExpandedId(null);
+            setDetailData(null);
+        }
     };
 
     const columns = [
@@ -822,24 +856,63 @@ function CustomerPayments({ customer }: { customer: Customer }) {
         date: payment.createdAt ? dayjs(payment.createdAt).format('MMM DD, YYYY') : '—',
     }));
 
-    const renderDetails = (payment: any) => (
-        <Box sx={{ p: 2 }}>
-            <Typography variant="body2">
-                Payment Method: {payment.paymentMethod
-                    ? payment.paymentMethod.charAt(0).toUpperCase() + payment.paymentMethod.slice(1).toLowerCase()
-                    : '—'}
-            </Typography>
-            {payment.paymentMethod === PaymentMethod.online ? (
-                <Typography variant="body2">Transaction No: {payment.transactionNo || '—'}</Typography>
-            ) : null}
-            {payment.paymentMethod === PaymentMethod.cheque ? (
-                <Typography variant="body2">Cheque No: {payment.chequeNo || '—'}</Typography>
-            ) : null}
-            <Typography variant="body2">
-                Customer: {`${payment.customer?.firstName || ''} ${payment.customer?.lastName || ''}`.trim() || '—'}
-            </Typography>
-        </Box>
-    );
+    const renderDetails = (payment: Payment | null) => {
+        if (detailLoading) {
+            return (
+                <Box sx={{ p: 2, display: 'flex', justifyContent: 'center' }}>
+                    <CircularProgress size={24} />
+                </Box>
+            );
+        }
+
+        if (!payment) {
+            return (
+                <Box sx={{ p: 2 }}>
+                    <Typography variant="body2" color="error">Unable to load payment details</Typography>
+                </Box>
+            );
+        }
+
+        return (
+            <Box sx={{ p: 2 }}>
+                <Stack spacing={1}>
+                    <Typography variant="body2">
+                        <strong>Type:</strong> {payment.type || '—'}
+                    </Typography>
+                    <Typography variant="body2">
+                        <strong>Payment Method:</strong> {payment.paymentMethod
+                            ? payment.paymentMethod.charAt(0).toUpperCase() + payment.paymentMethod.slice(1).toLowerCase()
+                            : '—'}
+                    </Typography>
+                    {payment.paymentMethod === PaymentMethod.online ? (
+                        <Typography variant="body2">
+                            <strong>Transaction No:</strong> {payment.transactionNo || '—'}
+                        </Typography>
+                    ) : null}
+                    {payment.paymentMethod === PaymentMethod.cheque ? (
+                        <Typography variant="body2">
+                            <strong>Cheque No:</strong> {payment.chequeNo || '—'}
+                        </Typography>
+                    ) : null}
+                    <Typography variant="body2">
+                        <strong>Amount:</strong> {`${currencyCode} ${Number(payment.amount || 0).toLocaleString()}`}
+                    </Typography>
+                    <Typography variant="body2">
+                        <strong>Status:</strong> {payment.status || '—'}
+                    </Typography>
+                    <Typography variant="body2">
+                        <strong>Plot:</strong> Plot {payment.plot?.plotNo || '—'}
+                    </Typography>
+                    <Typography variant="body2">
+                        <strong>Customer:</strong> {`${payment.customer?.firstName || ''} ${payment.customer?.lastName || ''}`.trim() || '—'}
+                    </Typography>
+                    <Typography variant="body2">
+                        <strong>Created:</strong> {payment.createdAt ? dayjs(payment.createdAt).format('MMM DD, YYYY HH:mm') : '—'}
+                    </Typography>
+                </Stack>
+            </Box>
+        );
+    };
 
     return (
         <Card>
@@ -883,7 +956,7 @@ function CustomerPayments({ customer }: { customer: Customer }) {
                     </Typography>
                 ) : isMobile ? (
                     <Stack spacing={2}>
-                        {rows.map((row, index) => {
+                        {rows.map((row) => {
                             const open = expandedId === row.id;
                             return (
                                 <Box key={row.id}>
@@ -891,13 +964,13 @@ function CustomerPayments({ customer }: { customer: Customer }) {
                                     <Button
                                         size="small"
                                         fullWidth
-                                        onClick={() => setExpandedId(open ? null : row.id)}
+                                        onClick={() => handleExpandRow(row.id)}
                                         endIcon={open ? <KeyboardArrowUp /> : <KeyboardArrowDown />}
                                     >
                                         {open ? 'Hide Details' : 'View Details'}
                                     </Button>
                                     <Collapse in={open} timeout="auto" unmountOnExit>
-                                        {renderDetails(payments[index])}
+                                        {renderDetails(detailData)}
                                     </Collapse>
                                 </Box>
                             );
@@ -917,13 +990,13 @@ function CustomerPayments({ customer }: { customer: Customer }) {
                                 </TableRow>
                             </TableHead>
                             <TableBody>
-                                {rows.map((row, index) => {
+                                {rows.map((row) => {
                                     const open = expandedId === row.id;
                                     return (
                                         <Fragment key={row.id}>
                                             <TableRow
                                                 hover
-                                                onClick={() => setExpandedId(open ? null : row.id)}
+                                                onClick={() => handleExpandRow(row.id)}
                                                 sx={{ cursor: 'pointer', '& > td': { borderBottom: open ? 0 : undefined } }}
                                             >
                                                 <TableCell padding="checkbox">
@@ -941,7 +1014,7 @@ function CustomerPayments({ customer }: { customer: Customer }) {
                                                     sx={{ py: 0, border: open ? undefined : 0 }}
                                                 >
                                                     <Collapse in={open} timeout="auto" unmountOnExit>
-                                                        {renderDetails(payments[index])}
+                                                        {renderDetails(detailData)}
                                                     </Collapse>
                                                 </TableCell>
                                             </TableRow>
