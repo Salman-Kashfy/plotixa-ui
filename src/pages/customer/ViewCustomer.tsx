@@ -199,7 +199,7 @@ function CustomerTokens({ customer }: { customer: Customer }) {
         { id: 'actions', label: 'Actions', minWidth: 80 },
     ];
 
-    const tokenRows = tokens.map((token) => ({
+    const tokenRows: Array<Record<string, any> & { id: string }> = tokens.map((token) => ({
         id: token.uuid || token.id,
         tokenNo: token.tokenNo ?? '—',
         plot: token.plotName || (token.plot?.block?.name
