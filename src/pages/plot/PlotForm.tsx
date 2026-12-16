@@ -38,7 +38,7 @@ function PlotForm({ data = {}, callback, btnLabel, loading, formLoader = false }
         categoryId: '',
         plotNo: '',
         price: '',
-        secondHalfPerc: '',
+        firstHalfPerc: '',
         area: '',
     };
 
@@ -49,7 +49,7 @@ function PlotForm({ data = {}, callback, btnLabel, loading, formLoader = false }
             categoryId: data.category?.uuid || '',
             plotNo: data.plotNo ?? '',
             price: data.price || '',
-            secondHalfPerc: data.secondHalfPerc || '',
+            firstHalfPerc: data.firstHalfPerc || '',
             area: data.area == null ? '' : String(data.area),
         },
     });
@@ -63,7 +63,7 @@ function PlotForm({ data = {}, callback, btnLabel, loading, formLoader = false }
                 categoryId: data.category?.uuid || '',
                 plotNo: data.plotNo ?? '',
                 price: data.price || '',
-                secondHalfPerc: data.secondHalfPerc || '',
+                firstHalfPerc: data.firstHalfPerc || '',
                 area: data.area == null ? '' : String(data.area),
             });
             setSelectedPlcUuids(data.plc || []);
@@ -109,7 +109,7 @@ function PlotForm({ data = {}, callback, btnLabel, loading, formLoader = false }
             categoryUuid: formData.categoryId,
             plotNo: Number(formData.plotNo),
             price: Number(formData.price),
-            secondHalfPerc: Number(formData.secondHalfPerc),
+            firstHalfPerc: Number(formData.firstHalfPerc),
             area: Number(formData.area),
             ...(selectedPlcUuids.length > 0 ? { plcUuids: selectedPlcUuids } : {}),
         };
@@ -221,7 +221,7 @@ function PlotForm({ data = {}, callback, btnLabel, loading, formLoader = false }
 
                         <Grid size={{ xs: 12, sm: 6, md: 4 }}>
                             <Controller
-                                name="secondHalfPerc"
+                                name="firstHalfPerc"
                                 control={control}
                                 rules={{
                                     min: { value: 0, message: 'Must be at least 0' },
@@ -234,7 +234,7 @@ function PlotForm({ data = {}, callback, btnLabel, loading, formLoader = false }
                                         error={error}
                                         field={field}
                                         value={field.value}
-                                        label="Second Half (%)"
+                                        label="First Half (%)"
                                         params={{ inputProps: { step: '1', min: '0', max: '100' } }}
                                     />
                                 )}

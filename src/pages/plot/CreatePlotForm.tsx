@@ -23,7 +23,7 @@ type FormValues = {
     endPlotNo: string;
     price: string;
     area: string;
-    secondHalfPerc: string;
+    firstHalfPerc: string;
 };
 
 type Props = {
@@ -55,7 +55,7 @@ function CreatePlotForm({ callback, btnLabel, loading }: Props) {
             endPlotNo: '',
             price: '',
             area: '',
-            secondHalfPerc: '',
+            firstHalfPerc: '',
         },
     });
 
@@ -240,7 +240,7 @@ function CreatePlotForm({ callback, btnLabel, loading }: Props) {
                         </Grid>
                         <Grid size={{ xs: 12, sm: 6, md: 4 }}>
                             <Controller
-                                name="secondHalfPerc"
+                                name="firstHalfPerc"
                                 control={control}
                                 rules={{
                                     min: { value: 0, message: 'Must be at least 0' },
@@ -253,7 +253,7 @@ function CreatePlotForm({ callback, btnLabel, loading }: Props) {
                                         error={error}
                                         field={field}
                                         value={field.value}
-                                        label="Second Half (%)"
+                                        label="First Half (%)"
                                         params={{ inputProps: { step: '1', min: '0', max: '100' } }}
                                     />
                                 )}

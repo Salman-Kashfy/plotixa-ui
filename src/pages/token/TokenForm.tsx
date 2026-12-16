@@ -82,7 +82,7 @@ function TokenForm({
         categoryUuid: '',
         plotUuid: '',
         amount: '',
-        isSecondHalf: false,
+        isFirstHalf: true,
         validForDays: 7,
         status: TOKEN_STATUS.ACTIVE as TOKEN_STATUS,
         paymentMethod: '',
@@ -174,7 +174,7 @@ function TokenForm({
             categoryUuid: data.plot?.category?.uuid || data.plot?.category?.id || '',
             plotUuid: data.plot?.uuid || data.plot?.id || '',
             amount: data.amount ?? '',
-            isSecondHalf: Boolean(data.isSecondHalf),
+            isFirstHalf: Boolean(data.isFirstHalf),
             validForDays: 7,
             status: data.status || TOKEN_STATUS.ACTIVE,
             paymentMethod: data.paymentMethod || '',
@@ -189,7 +189,7 @@ function TokenForm({
             plotUuid: formData.plotUuid,
             customerUuid: formData.customerUuid,
             amount: Number(formData.amount),
-            isSecondHalf: Boolean(formData.isSecondHalf),
+            isFirstHalf: Boolean(formData.isFirstHalf),
         };
 
         if (isEditing) {
@@ -396,7 +396,7 @@ function TokenForm({
 
                         <Grid size={{ xs: 12, sm: 6, md: 4 }} sx={{ display: 'flex', alignItems: 'center' }}>
                             <Controller
-                                name="isSecondHalf"
+                                name="isFirstHalf"
                                 control={control}
                                 render={({ field }) => (
                                     <FormControlLabel
@@ -406,7 +406,7 @@ function TokenForm({
                                                 onChange={(event) => field.onChange(event.target.checked)}
                                             />
                                         }
-                                        label="Second Half"
+                                        label="First Half"
                                     />
                                 )}
                             />
