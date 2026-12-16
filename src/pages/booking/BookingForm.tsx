@@ -134,7 +134,7 @@ function BookingForm({
             payConfirmation: data.payConfirmation || false,
             payStartOfWork: data.payStartOfWork || false,
             payPossession: data.payPossession || false,
-            isFirstHalf: data.isFirstHalf ?? true,
+            isFirstHalf: data.plot?.firstHalfPerc != null ? (data.isFirstHalf ?? true) : false,
             paymentMethod: data.paymentMethod || '',
             transactionNo: data.transactionNo || '',
             chequeNo: data.chequeNo || '',
@@ -144,6 +144,16 @@ function BookingForm({
     const watched = useWatch({ control });
     const possessionAfterInstallments = Boolean(watched.payPossession);
     const paymentMethod = watched.paymentMethod;
+
+    const selectedPlot =
+        plots.find((p) => (p.uuid || p.id) === watched.plotId) ||
+        ((data.plot?.uuid || data.plot?.id) === watched.plotId ? data.plot : null);
+    const hasFirstHalfPerc = selectedPlot?.firstHalfPerc != null;
+
+    useEffect(() => {
+        if (!watched.plotId) return;
+        setValue('isFirstHalf', hasFirstHalfPerc);
+    }, [watched.plotId, hasFirstHalfPerc, setValue]);
 
     useEffect(() => {
         let active = true;
@@ -205,6 +215,7 @@ function BookingForm({
                 const editCategoryId = data.plot.category?.uuid || data.plot.category?.id;
                 if (editCategoryId) setCategoryId(editCategoryId);
             }
+            const plotHasFirstHalfPerc = data.plot?.firstHalfPerc != null;
             reset({
                 plotId: data.plot?.uuid || data.plot?.id || '',
                 tokenAmount: data.tokenAmount || '',
@@ -220,7 +231,7 @@ function BookingForm({
                 payConfirmation: data.payConfirmation || false,
                 payStartOfWork: data.payStartOfWork || false,
                 payPossession: data.payPossession || false,
-                isFirstHalf: data.isFirstHalf ?? true,
+                isFirstHalf: plotHasFirstHalfPerc ? (data.isFirstHalf ?? true) : false,
             });
         }
     }, [data, reset]);
@@ -335,7 +346,7 @@ function BookingForm({
                 payAllocation: Boolean(formData.payAllocation),
                 payConfirmation: Boolean(formData.payConfirmation),
                 payStartOfWork: Boolean(formData.payStartOfWork),
-                isFirstHalf: Boolean(formData.isFirstHalf),
+                isFirstHalf: hasFirstHalfPerc ? Boolean(formData.isFirstHalf) : false,
                 payPossession,
             };
 
@@ -665,23 +676,25 @@ function BookingForm({
                             </Grid>
                         )}
 
-                         <Grid size={{ xs: 12, sm: 6, md: 4 }} sx={{ display: 'flex', alignItems: 'center' }}>
-                            <Controller
-                                name="isFirstHalf"
-                                control={control}
-                                render={({ field }) => (
-                                    <FormControlLabel
-                                        control={
-                                            <Checkbox
-                                                checked={Boolean(field.value)}
-                                                onChange={(event) => field.onChange(event.target.checked)}
-                                            />
-                                        }
-                                        label="First Half"
-                                    />
-                                )}
-                            />
-                        </Grid>
+                        {hasFirstHalfPerc && (
+                            <Grid size={{ xs: 12, sm: 6, md: 4 }} sx={{ display: 'flex', alignItems: 'center' }}>
+                                <Controller
+                                    name="isFirstHalf"
+                                    control={control}
+                                    render={({ field }) => (
+                                        <FormControlLabel
+                                            control={
+                                                <Checkbox
+                                                    checked={Boolean(field.value)}
+                                                    onChange={(event) => field.onChange(event.target.checked)}
+                                                />
+                                            }
+                                            label="First Half"
+                                        />
+                                    )}
+                                />
+                            </Grid>
+                        )}
 
                     </Grid>
                     {/* ── Payment Status Switches (bottom of form) ── */}
