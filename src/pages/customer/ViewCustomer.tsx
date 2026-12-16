@@ -934,6 +934,9 @@ function CustomerPayments({ customer }: { customer: Customer }) {
                         </Grid>
                     ) : null}
                     <Grid size={{ xs: 6, md: 3 }}>
+                        <DetailItem label="First Half" value={payment.isFirstHalf ? <Chip label="Yes" size="small" color="success" /> : <Chip label="No" size="small" color="muted" />} />
+                    </Grid>
+                    <Grid size={{ xs: 6, md: 3 }}>
                         <DetailItem
                             label="Created"
                             value={payment.createdAt ? dayjs(payment.createdAt).format('MMM DD, YYYY HH:mm') : '—'}

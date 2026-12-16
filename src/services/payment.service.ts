@@ -50,6 +50,7 @@ export type Payment = {
     status: string;
     amount: string;
     paymentMethod: PaymentMethod;
+    isFirstHalf?: boolean;
     transactionNo?: string | null;
     chequeNo?: string | null;
     customerId?: number;
