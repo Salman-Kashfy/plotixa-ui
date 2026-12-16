@@ -19,6 +19,7 @@ import KeyboardArrowUp from '@mui/icons-material/KeyboardArrowUp';
 import KeyboardArrowDown from '@mui/icons-material/KeyboardArrowDown';
 import UndoIcon from '@mui/icons-material/Undo';
 import BookingIcon from '@mui/icons-material/EventAvailable';
+import WarningAmberIcon from '@mui/icons-material/WarningAmber';
 import { NavLink, useParams, useSearchParams } from 'react-router-dom';
 import { AdminContext } from '../../hooks/AdminContext';
 import { BreadcrumbContext } from '../../hooks/BreadcrumbContext';
@@ -29,10 +30,13 @@ import ListingCard from '../../components/ListingCard';
 import { GetCustomer, type Customer } from '../../services/customer.service';
 import { GetBookings, GetInstallments } from '../../services/booking.service';
 import { GetTokens, UpsertToken, RefundToken, getTokenExpiresInDays } from '../../services/token.service';
-import { GetPayments, PayInstallment, type Payment, PossessionStatus,PossessionStatusLabel, PaymentTypeLabel, PaymentMethod, GetPayment, PaymentMethodLabel, PaymentType } from '../../services/payment.service';
+import {
+    GetPayments, PayInstallment, type Payment, PossessionStatus, PossessionStatusLabel,
+    PaymentTypeLabel, PaymentMethod, GetPayment, PaymentMethodLabel,
+} from '../../services/payment.service';
 import { hasPermission } from '../../utils/permissions';
 import TokenForm from '../token/TokenForm';
-import {PERMISSIONS, ROUTES, TOKEN_STATUS, TOKEN_STATUS_COLOR,} from '../../utils/constants';
+import { PERMISSIONS, ROUTES, TOKEN_STATUS, TOKEN_STATUS_COLOR } from '../../utils/constants';
 import { displayAmount } from '../../utils/format';
 
 type TabPanelProps = {
@@ -336,6 +340,9 @@ function CustomerTokens({ customer }: { customer: Customer }) {
     );
 }
 
+const formatPerc = (val: number) =>
+    Number(val.toFixed(2)).toLocaleString(undefined, { maximumFractionDigits: 2 });
+
 function CustomerBookings({
     customer,
     targetBookingUuid,
@@ -409,7 +416,7 @@ function CustomerBookings({
                     setPaging(response.data?.pagination || paging);
                 }
             } catch {
-            if (active) setError('Unable to load customer bookings. Please try again.');
+                if (active) setError('Unable to load customer bookings. Please try again.');
             } finally {
                 if (active) setLoading(false);
             }
@@ -541,6 +548,26 @@ function CustomerBookings({
             {bookings.map((booking) => {
                 const id = booking.uuid || booking.id;
                 const installments = bookingDetails[id] || [];
+
+                const hasFirstHalfPerc = booking.firstHalfPerc != null && booking.firstHalfPerc !== '';
+                const targetPerc = Number(booking.firstHalfPerc);
+                const plotPriceNum = Number(booking.plotPrice);
+                const firstHalfAmountNum = Number(booking.firstHalfAmount);
+                const actualPerc = plotPriceNum > 0 ? (firstHalfAmountNum / plotPriceNum) * 100 : 0;
+                const exceedsFirstHalfPerc =
+                    hasFirstHalfPerc && Number.isFinite(targetPerc) && actualPerc > targetPerc;
+
+                const firstHalfPercValue = hasFirstHalfPerc ? (
+                    <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5 }}>
+                        {exceedsFirstHalfPerc ? (
+                            <WarningAmberIcon color="warning" fontSize="small" />
+                        ) : null}
+                        <span>
+                            {`${formatPerc(actualPerc)}/${formatPerc(targetPerc)}`}
+                        </span>
+                    </Box>
+                ) : null;
+
                 return (
                     <Accordion
                         key={id}
@@ -578,13 +605,14 @@ function CustomerBookings({
                                     ['Customer', `${booking.customer?.firstName || ''} ${booking.customer?.lastName || ''}`.trim() || '—'],
                                     ['Due Day of Month', booking.dueDayOfMonth ?? '—'],
                                     ['Plot Price', displayAmount(currencyCode, booking.plotPrice)],
+                                    ...(hasFirstHalfPerc ? [['First Half (%)', firstHalfPercValue]] : []),
                                     ['Token Amount', displayAmount(currencyCode, booking.tokenAmount)],
                                     ['Booking Amount', displayAmount(currencyCode, booking.bookingAmount)],
                                     ['Allocation Amount', displayAmount(currencyCode, booking.allocationAmount)],
                                     ['Confirmation Amount', displayAmount(currencyCode, booking.confirmationAmount)],
                                     ['Start of Work Amount', displayAmount(currencyCode, booking.startOfWorkAmount)],
                                     ['Possession Payment', PossessionStatusLabel[booking.possessionAmountStatus as keyof typeof PossessionStatus]],
-                                    ['Possession Amount', booking.possessionAmountStatus === PossessionStatus.installments ? `-` : displayAmount(currencyCode, booking.onPossessionAmount)],
+                                    ['Possession Amount', booking.possessionAmountStatus === PossessionStatus.installments ? '-' : displayAmount(currencyCode, booking.onPossessionAmount)],
                                     ['Quarterly Amount', displayAmount(currencyCode, booking.quarterlyAmount)],
                                     ['Total Upfront', displayAmount(currencyCode, booking.totalUpfront)],
                                     ['Remaining Amount', displayAmount(currencyCode, booking.remainingAmount)],
@@ -593,9 +621,9 @@ function CustomerBookings({
                                     ['Status', booking.status || '—'],
                                     ['Created At', formatDate(booking.createdAt)],
                                 ].map(([label, value]) => (
-                                    <Grid key={label} size={{ xs: 12, sm: 6, md: 3 }}>
+                                    <Grid key={String(label)} size={{ xs: 12, sm: 6, md: 3 }}>
                                         <Typography variant="caption" color="text.secondary">{label}</Typography>
-                                        <Typography variant="body2" fontWeight={600}>{value}</Typography>
+                                        <Typography variant="body2" fontWeight={600} component="div">{value}</Typography>
                                     </Grid>
                                 ))}
                             </Grid>
@@ -729,8 +757,8 @@ function CustomerBookings({
                 handleDialogClose={() => !paying && setPaymentTarget(null)}
                 title={'Pay Installment'}
                 body={paymentTarget
-                ? <>Pay installment {paymentTarget.installment.installmentNumber} — <strong>{formatDate(paymentTarget.installment.dueDate)}</strong> ({displayAmount(currencyCode, paymentTarget.installment.amount)})</>
-                : ''}
+                    ? <>Pay installment {paymentTarget.installment.installmentNumber} — <strong>{formatDate(paymentTarget.installment.dueDate)}</strong> ({displayAmount(currencyCode, paymentTarget.installment.amount)})</>
+                    : ''}
                 dialogBtnLoading={paying}
                 dialogBtnLabel="Pay"
                 onSubmit={payInstallment}
@@ -807,7 +835,6 @@ function CustomerPayments({ customer }: { customer: Customer }) {
 
     const handleExpandRow = (paymentId: string) => {
         if (expandedId === paymentId) {
-            // Keep detailData so the collapse animation doesn't flash an error
             setExpandedId(null);
             expandedIdRef.current = null;
             return;
@@ -934,7 +961,12 @@ function CustomerPayments({ customer }: { customer: Customer }) {
                         </Grid>
                     ) : null}
                     <Grid size={{ xs: 6, md: 3 }}>
-                        <DetailItem label="First Half" value={payment.isFirstHalf ? <Chip label="Yes" size="small" color="success" /> : <Chip label="No" size="small" color="muted" />} />
+                        <DetailItem
+                            label="First Half"
+                            value={payment.isFirstHalf
+                                ? <Chip label="Yes" size="small" color="success" />
+                                : <Chip label="No" size="small" color="muted" />}
+                        />
                     </Grid>
                     <Grid size={{ xs: 6, md: 3 }}>
                         <DetailItem
