@@ -4,7 +4,7 @@ import {
     FormControl, InputLabel, Select, MenuItem, FormHelperText,
     InputAdornment, Divider,
     Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
-    Chip, Alert, Switch, FormControlLabel, FormLabel, Radio, RadioGroup, alpha,
+    Chip, Alert, Switch, FormControlLabel, FormLabel, Radio, RadioGroup, alpha, Checkbox
 } from '@mui/material';
 import Grid from '@mui/material/Grid2';
 import LoadingButton from '@mui/lab/LoadingButton';
@@ -111,6 +111,7 @@ function BookingForm({
         payConfirmation: false,
         payStartOfWork: false,
         payPossession: false,
+        isFirstHalf: true,
         paymentMethod: '',
         transactionNo: '',
         chequeNo: '',
@@ -133,6 +134,7 @@ function BookingForm({
             payConfirmation: data.payConfirmation || false,
             payStartOfWork: data.payStartOfWork || false,
             payPossession: data.payPossession || false,
+            isFirstHalf: data.isFirstHalf ?? true,
             paymentMethod: data.paymentMethod || '',
             transactionNo: data.transactionNo || '',
             chequeNo: data.chequeNo || '',
@@ -218,6 +220,7 @@ function BookingForm({
                 payConfirmation: data.payConfirmation || false,
                 payStartOfWork: data.payStartOfWork || false,
                 payPossession: data.payPossession || false,
+                isFirstHalf: data.isFirstHalf ?? true,
             });
         }
     }, [data, reset]);
@@ -332,6 +335,7 @@ function BookingForm({
                 payAllocation: Boolean(formData.payAllocation),
                 payConfirmation: Boolean(formData.payConfirmation),
                 payStartOfWork: Boolean(formData.payStartOfWork),
+                isFirstHalf: Boolean(formData.isFirstHalf),
                 payPossession,
             };
 
@@ -413,7 +417,7 @@ function BookingForm({
 
             {/* ── Category & Plot selection ── */}
             <Card sx={{ mb: 3 }}>
-                <ProgressBar formLoader={loading || formLoader}>{null}</ProgressBar>
+                <ProgressBar formLoader={loading || formLoader}/>
                 <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
                     <Typography variant="h6" sx={{ mb: 3 }}>Plot</Typography>
                     <Grid container spacing={3} alignItems="flex-end">
@@ -660,6 +664,25 @@ function BookingForm({
                                 />
                             </Grid>
                         )}
+
+                         <Grid size={{ xs: 12, sm: 6, md: 4 }} sx={{ display: 'flex', alignItems: 'center' }}>
+                            <Controller
+                                name="isFirstHalf"
+                                control={control}
+                                render={({ field }) => (
+                                    <FormControlLabel
+                                        control={
+                                            <Checkbox
+                                                checked={Boolean(field.value)}
+                                                onChange={(event) => field.onChange(event.target.checked)}
+                                            />
+                                        }
+                                        label="First Half"
+                                    />
+                                )}
+                            />
+                        </Grid>
+
                     </Grid>
                     {/* ── Payment Status Switches (bottom of form) ── */}
                     <Grid container spacing={2}>
