@@ -97,7 +97,18 @@ function TokenForm({
 
     const blockUuid = watch('blockUuid');
     const categoryUuid = watch('categoryUuid');
+    const plotUuid = watch('plotUuid');
     const paymentMethod = watch('paymentMethod');
+
+    const selectedPlot =
+        plots.find((plot) => (plot.uuid || plot.id) === plotUuid) ||
+        ((data?.plot?.uuid || data?.plot?.id) === plotUuid ? data?.plot : null);
+    const hasFirstHalfPerc = selectedPlot?.firstHalfPerc != null;
+
+    useEffect(() => {
+        if (!plotUuid) return;
+        setValue('isFirstHalf', hasFirstHalfPerc);
+    }, [plotUuid, hasFirstHalfPerc, setValue]);
 
     const searchCustomers = useCallback((search: string) => {
         if (!search.trim() || !projectUuid) {
@@ -168,13 +179,16 @@ function TokenForm({
 
     useEffect(() => {
         if (!Object.keys(data).length) return;
+        const plotHasFirstHalfPerc = data.plot?.firstHalfPerc != null;
         reset({
             customerUuid: data.customer?.uuid || data.customer?.id || '',
             blockUuid: data.plot?.block?.uuid || data.plot?.block?.id || '',
             categoryUuid: data.plot?.category?.uuid || data.plot?.category?.id || '',
             plotUuid: data.plot?.uuid || data.plot?.id || '',
             amount: data.amount ?? '',
-            isFirstHalf: Boolean(data.isFirstHalf),
+            isFirstHalf: plotHasFirstHalfPerc
+                ? (data.isFirstHalf !== undefined ? Boolean(data.isFirstHalf) : true)
+                : false,
             validForDays: 7,
             status: data.status || TOKEN_STATUS.ACTIVE,
             paymentMethod: data.paymentMethod || '',
@@ -189,7 +203,7 @@ function TokenForm({
             plotUuid: formData.plotUuid,
             customerUuid: formData.customerUuid,
             amount: Number(formData.amount),
-            isFirstHalf: Boolean(formData.isFirstHalf),
+            isFirstHalf: hasFirstHalfPerc ? Boolean(formData.isFirstHalf) : false,
         };
 
         if (isEditing) {
@@ -394,23 +408,25 @@ function TokenForm({
                             />
                         </Grid>
 
-                        <Grid size={{ xs: 12, sm: 6, md: 4 }} sx={{ display: 'flex', alignItems: 'center' }}>
-                            <Controller
-                                name="isFirstHalf"
-                                control={control}
-                                render={({ field }) => (
-                                    <FormControlLabel
-                                        control={
-                                            <Checkbox
-                                                checked={Boolean(field.value)}
-                                                onChange={(event) => field.onChange(event.target.checked)}
-                                            />
-                                        }
-                                        label="First Half"
-                                    />
-                                )}
-                            />
-                        </Grid>
+                        {hasFirstHalfPerc && (
+                            <Grid size={{ xs: 12, sm: 6, md: 4 }} sx={{ display: 'flex', alignItems: 'center' }}>
+                                <Controller
+                                    name="isFirstHalf"
+                                    control={control}
+                                    render={({ field }) => (
+                                        <FormControlLabel
+                                            control={
+                                                <Checkbox
+                                                    checked={Boolean(field.value)}
+                                                    onChange={(event) => field.onChange(event.target.checked)}
+                                                />
+                                            }
+                                            label="First Half"
+                                        />
+                                    )}
+                                />
+                            </Grid>
+                        )}
 
                         {isEditing ? (
                             <Grid size={{ xs: 12, sm: 6, md: 4 }}>
