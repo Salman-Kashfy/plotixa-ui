@@ -1,7 +1,7 @@
 import { useCallback, useContext, useEffect, useState } from 'react';
 import {
     Checkbox, Chip, CircularProgress, FormControl, FormControlLabel,
-    FormHelperText, InputAdornment, InputLabel, MenuItem, Select, TextField,
+    FormHelperText, InputAdornment, InputLabel, MenuItem, Select, TextField, Typography
 } from '@mui/material';
 import Autocomplete from '@mui/material/Autocomplete';
 import Grid from '@mui/material/Grid2';
@@ -408,26 +408,6 @@ function TokenForm({
                             />
                         </Grid>
 
-                        {hasFirstHalfPerc && (
-                            <Grid size={{ xs: 12, sm: 6, md: 4 }} sx={{ display: 'flex', alignItems: 'center' }}>
-                                <Controller
-                                    name="isFirstHalf"
-                                    control={control}
-                                    render={({ field }) => (
-                                        <FormControlLabel
-                                            control={
-                                                <Checkbox
-                                                    checked={Boolean(field.value)}
-                                                    onChange={(event) => field.onChange(event.target.checked)}
-                                                />
-                                            }
-                                            label="First Half"
-                                        />
-                                    )}
-                                />
-                            </Grid>
-                        )}
-
                         {isEditing ? (
                             <Grid size={{ xs: 12, sm: 6, md: 4 }}>
                                 <Controller
@@ -532,6 +512,29 @@ function TokenForm({
                                             field={field}
                                             value={field.value}
                                             label="Cheque no."
+                                        />
+                                    )}
+                                />
+                            </Grid>
+                        )}
+                        {hasFirstHalfPerc && (
+                            <Grid size={{ xs: 12, sm: 6, md: 4 }} sx={{ display: 'flex', alignItems: 'center' }}>
+                                <Controller
+                                    name="isFirstHalf"
+                                    control={control}
+                                    render={({ field }) => (
+                                        <FormControlLabel
+                                            control={
+                                                <Checkbox
+                                                    checked={Boolean(field.value)}
+                                                    onChange={(event) => field.onChange(event.target.checked)}
+                                                />
+                                            }
+                                            label={
+                                                <Typography variant="body2" fontWeight={500}>
+                                                    Mark as First Half payment
+                                                </Typography>
+                                            }
                                         />
                                     )}
                                 />

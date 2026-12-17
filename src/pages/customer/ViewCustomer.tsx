@@ -6,6 +6,7 @@ import {
     Dialog, DialogActions, DialogContent, DialogTitle,
     useMediaQuery, useTheme, Tooltip, Collapse
 } from '@mui/material';
+import PossessionPaymentDialog, { type PossessionPaymentFormData } from '../../components/PossessionPaymentDialog';
 import Grid from '@mui/material/Grid2';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
@@ -29,7 +30,7 @@ import AppDialog from '../../components/AppDialog';
 import ListingCard from '../../components/ListingCard';
 import InstallmentPaymentDialog from '../../components/InstallmentPaymentDialog';
 import { GetCustomer, type Customer } from '../../services/customer.service';
-import { GetBookings, GetInstallments, InstallmentStatus, BookingStatusLabel, BookingStatus } from '../../services/booking.service';
+import { GetBookings, GetInstallments, InstallmentStatus, BookingStatusLabel, BookingStatus, CompleteBooking } from '../../services/booking.service';
 import { GetTokens, UpsertToken, RefundToken, getTokenExpiresInDays } from '../../services/token.service';
 import {
     GetPayments, PayInstallment, type Payment, PossessionStatus, PossessionStatusLabel,
@@ -368,6 +369,8 @@ function CustomerBookings({
     const [detailLoading, setDetailLoading] = useState<Record<string, boolean>>({});
     const [detailErrors, setDetailErrors] = useState<Record<string, string>>({});
     const [paymentTarget, setPaymentTarget] = useState<{ booking: any; installment: any } | null>(null);
+    const [possessionTarget, setPossessionTarget] = useState<any | null>(null);
+    const [possessionDialogLoading, setPossessionDialogLoading] = useState(false);
     const [paymentDialogLoading, setPaymentDialogLoading] = useState(false);
     const toastContext: any = useContext(ToastContext);
 
@@ -580,6 +583,44 @@ function CustomerBookings({
         }
     };
 
+    const payPossession = async (formData: PossessionPaymentFormData) => {
+        if (!possessionTarget) return;
+        setPossessionDialogLoading(true);
+        try {
+            const bookingId = possessionTarget.uuid || possessionTarget.id;
+            const payload: any = {
+                projectUuid,
+                bookingUuid: bookingId,
+                paymentMethod: formData.paymentMethod,
+                isFirstHalf: formData.isFirstHalf,
+            };
+
+            if (formData.paymentMethod === PaymentMethod.online && formData.transactionNo) {
+                payload.transactionNo = formData.transactionNo;
+            }
+
+            if (formData.paymentMethod === PaymentMethod.cheque && formData.chequeNo) {
+                payload.chequeNo = formData.chequeNo;
+            }
+
+            const response = await CompleteBooking(payload);
+            if (!response.status) {
+                throw new Error(response.message || 'Unable to pay possession.');
+            }
+
+            toastContext.setToastSeverity('success');
+            toastContext.setToastMessage(response.message || 'Possession paid successfully.');
+            toastContext.setToast(true);
+            setPossessionTarget(null);
+
+            await refreshBookingAndInstallments(bookingId);
+        } catch (error: any) {
+            throw new Error(error?.message || 'Unable to pay possession. Please try again.');
+        } finally {
+            setPossessionDialogLoading(false);
+        }
+    };
+
     const formatDate = (value?: string | null) =>
         value ? dayjs(value).format('D MMM YYYY') : '—';
 
@@ -668,6 +709,17 @@ function CustomerBookings({
                         </AccordionSummary>
                         <AccordionDetails>
                             <Divider sx={{ mb: 2 }} />
+                            {booking.status === BookingStatus.POSSESSION_READY && (
+                                <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: 2 }}>
+                                    <Button
+                                        variant="contained"
+                                        size="small"
+                                        onClick={() => setPossessionTarget(booking)}
+                                    >
+                                        Pay Possession
+                                    </Button>
+                                </Box>
+                            )}
                             <Grid container spacing={2} sx={{ mb: 3 }}>
                                 {[
                                     ['Plot', `Plot ${booking.plot?.plotNo || '—'}`],
@@ -827,6 +879,14 @@ function CustomerBookings({
                 loading={paymentDialogLoading}
                 onClose={() => setPaymentTarget(null)}
                 onSubmit={payInstallment}
+            />
+            <PossessionPaymentDialog
+                open={Boolean(possessionTarget)}
+                booking={possessionTarget}
+                currencyCode={currencyCode}
+                loading={possessionDialogLoading}
+                onClose={() => setPossessionTarget(null)}
+                onSubmit={payPossession}
             />
         </Stack>
     );

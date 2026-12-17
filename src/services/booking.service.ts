@@ -167,6 +167,11 @@ export const CreateBooking = async (data: any) => {
     return response || emptyMutationResponse;
 };
 
+export const CompleteBooking = async (data: any) => {
+    const response: any = await POST(`${apiUrl.bookings}/complete`, data as any);
+    return response || emptyMutationResponse;
+};
+
 export const UpdateBooking = async (id: string, data: any) => {
     const response: any = await POST(`${apiUrl.bookings}/${id}`, data as any);
     return response || emptyMutationResponse;
