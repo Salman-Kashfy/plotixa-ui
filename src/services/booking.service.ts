@@ -1,4 +1,4 @@
-import { apiUrl, constants, emptyListResponse, emptyMutationResponse } from '../utils/constants';
+import { apiUrl, constants, emptyMutationResponse } from '../utils/constants';
 import { GET, POST } from './api.service.wrapper';
 
 export type InstallmentPlanRequest = {
@@ -51,6 +51,20 @@ export type BookingListItem = {
     createdAt: string;
     plot: { uuid: string; plotNo: number };
     customer: { uuid: string; firstName: string; lastName: string };
+};
+
+export enum BookingStatus {
+    ACTIVE = 'active',
+    POSSESSION_READY = 'possession_ready',
+    COMPLETED = 'completed',
+    CANCELLED = 'cancelled',
+}
+
+export const BookingStatusLabel: Record<BookingStatus, string> = {
+    [BookingStatus.ACTIVE]: 'Active',
+    [BookingStatus.POSSESSION_READY]: 'Possession Ready',
+    [BookingStatus.COMPLETED]: 'Completed',
+    [BookingStatus.CANCELLED]: 'Cancelled',
 };
 
 export type BookingListResponse = {

@@ -29,7 +29,7 @@ import AppDialog from '../../components/AppDialog';
 import ListingCard from '../../components/ListingCard';
 import InstallmentPaymentDialog from '../../components/InstallmentPaymentDialog';
 import { GetCustomer, type Customer } from '../../services/customer.service';
-import { GetBookings, GetInstallments, InstallmentStatus } from '../../services/booking.service';
+import { GetBookings, GetInstallments, InstallmentStatus, BookingStatusLabel, BookingStatus } from '../../services/booking.service';
 import { GetTokens, UpsertToken, RefundToken, getTokenExpiresInDays } from '../../services/token.service';
 import {
     GetPayments, PayInstallment, type Payment, PossessionStatus, PossessionStatusLabel,
@@ -585,7 +585,7 @@ function CustomerBookings({
 
     const installmentType = (installment: any) =>
         installment.type
-            || (installment.installmentNumber % 4 === 0 ? 'monthly+quaterlly' : 'monthly');
+        || (installment.installmentNumber % 4 === 0 ? 'monthly+quaterlly' : 'monthly');
 
     const activeBookingId = paymentTarget?.booking?.uuid || paymentTarget?.booking?.id;
     const activeBookingInstallments = activeBookingId
@@ -656,10 +656,10 @@ function CustomerBookings({
                                     {currencyCode} {Number(booking.plotPrice || 0).toLocaleString()}
                                 </Typography>
                                 <Chip
-                                    label={booking.status.charAt(0).toUpperCase() + booking.status.slice(1).toLowerCase()}
-                                    color={booking.status === 'active'
+                                    label={BookingStatusLabel[booking.status as BookingStatus]}
+                                    color={booking.status === BookingStatus.ACTIVE
                                         ? 'success'
-                                        : booking.status === 'completed'
+                                        : booking.status === BookingStatus.COMPLETED || booking.status === BookingStatus.POSSESSION_READY
                                             ? 'primary'
                                             : 'default'}
                                     size="small"
@@ -686,14 +686,14 @@ function CustomerBookings({
                                     ['Total Upfront', displayAmount(currencyCode, booking.totalUpfront)],
                                     ['Tenure', `${booking.tenureMonths || 0} months`],
                                     ['Monthly Installment', displayAmount(currencyCode, booking.monthlyInstallment)],
-                                    ['Status', booking.status.charAt(0).toUpperCase() + booking.status.slice(1).toLowerCase() || '—'],
+                                    ['Status', BookingStatusLabel[booking.status as BookingStatus]], // <-- added ]
                                     ['Created At', formatDate(booking.createdAt)],
                                 ].map(([label, value]) => (
                                     <Grid key={String(label)} size={{ xs: 12, sm: 6, md: 3 }}>
                                         <Typography variant="caption" color="text.secondary">{label}</Typography>
                                         <Typography variant="body2" fontWeight={600} component="div">{value}</Typography>
                                     </Grid>
-                                ))}
+                                ))} {/* <-- added } */}
                             </Grid>
                             {detailLoading[id] ? (
                                 <Box sx={{ py: 3, display: 'flex', justifyContent: 'center' }}>
