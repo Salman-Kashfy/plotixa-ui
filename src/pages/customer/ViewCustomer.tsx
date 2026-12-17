@@ -371,17 +371,17 @@ function CustomerBookings({
     const [paymentDialogLoading, setPaymentDialogLoading] = useState(false);
     const toastContext: any = useContext(ToastContext);
 
-    const getColor = (status:InstallmentStatus) => {
+    const getColor = (status: InstallmentStatus) => {
         switch (status) {
             case InstallmentStatus.PAID:
-            case InstallmentStatus.LEDGER: 
+            case InstallmentStatus.LEDGER:
                 return 'success';
             case InstallmentStatus.OVERDUE:
                 return 'error';
             default:
                 return 'default';
         }
-    }
+    };
 
     useEffect(() => {
         let active = true;
@@ -475,7 +475,6 @@ function CustomerBookings({
                 GetInstallments(projectUuid, bookingId),
             ]);
 
-            // Update only the matching booking in the list
             const updatedBooking = (bookingsRes.data?.list || []).find(
                 (b: any) => (b.uuid || b.id) === bookingId,
             );
@@ -587,6 +586,11 @@ function CustomerBookings({
     const installmentType = (installment: any) =>
         installment.type
             || (installment.installmentNumber % 4 === 0 ? 'monthly+quaterlly' : 'monthly');
+
+    const activeBookingId = paymentTarget?.booking?.uuid || paymentTarget?.booking?.id;
+    const activeBookingInstallments = activeBookingId
+        ? (bookingDetails[activeBookingId] || [])
+        : [];
 
     if (loading) {
         return (
@@ -719,7 +723,7 @@ function CustomerBookings({
                                                             size="small"
                                                         />
                                                     ),
-                                                    actions: ![InstallmentStatus.PAID,InstallmentStatus.LEDGER].includes(installment.status) && installment.uuid ? (
+                                                    actions: ![InstallmentStatus.PAID, InstallmentStatus.LEDGER].includes(installment.status) && installment.uuid ? (
                                                         <Button
                                                             onClick={() => setPaymentTarget({ booking, installment })}
                                                             color="primary"
@@ -780,7 +784,7 @@ function CustomerBookings({
                                                             />
                                                         </TableCell>
                                                         <TableCell align="right">
-                                                            {![InstallmentStatus.PAID,InstallmentStatus.LEDGER].includes(installment.status) && installment.uuid ? (
+                                                            {![InstallmentStatus.PAID, InstallmentStatus.LEDGER].includes(installment.status) && installment.uuid ? (
                                                                 <Button
                                                                     onClick={() => setPaymentTarget({ booking, installment })}
                                                                     color="primary"
@@ -819,6 +823,7 @@ function CustomerBookings({
                 open={Boolean(paymentTarget)}
                 installment={paymentTarget?.installment || null}
                 booking={paymentTarget?.booking || null}
+                totalInstallments={activeBookingInstallments.length || undefined}
                 currencyCode={currencyCode}
                 loading={paymentDialogLoading}
                 onClose={() => setPaymentTarget(null)}

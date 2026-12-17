@@ -26,6 +26,7 @@ type Props = {
     open: boolean;
     installment: any | null;
     booking: any | null;
+    totalInstallments?: number;
     currencyCode: string;
     loading: boolean;
     onClose: () => void;
@@ -36,6 +37,7 @@ export default function InstallmentPaymentDialog({
     open,
     installment,
     booking,
+    totalInstallments,
     currencyCode,
     loading,
     onClose,
@@ -50,6 +52,17 @@ export default function InstallmentPaymentDialog({
     const ledgerAmount = hasLedgerAmount ? Number(installment.ledgerAmount) : 0;
     const totalDue = installment ? (installmentAmount + ledgerAmount).toString() : '0';
 
+    const expectedTotalInstallments =
+        typeof totalInstallments === 'number' && totalInstallments > 0
+            ? totalInstallments
+            : Number(booking?.tenureMonths || 0);
+
+    const isLastInstallment = Boolean(
+        installment &&
+        expectedTotalInstallments > 0 &&
+        Number(installment.installmentNumber) === expectedTotalInstallments,
+    );
+
     const hasFirstHalfPerc =
         booking?.firstHalfPerc != null && Number(booking.firstHalfPerc) > 0;
 
@@ -62,32 +75,43 @@ export default function InstallmentPaymentDialog({
         isFirstHalf: hasFirstHalfPerc,
     };
 
-    const { control, handleSubmit, watch, reset } = useForm<PaymentFormData>({
+    const { control, handleSubmit, watch, reset, setValue } = useForm<PaymentFormData>({
         mode: 'onChange',
         defaultValues,
     });
 
     const paymentMethod = watch('paymentMethod');
-    const payFull = watch('payFull');
+    const payFull = isLastInstallment ? true : watch('payFull');
     const amount = watch('amount');
 
     useEffect(() => {
         if (open) {
             reset({
                 ...defaultValues,
+                payFull: true,
+                amount: '',
                 isFirstHalf: hasFirstHalfPerc,
             });
             setSubmitError('');
         }
-    }, [open, reset, hasFirstHalfPerc]);
+    }, [open, reset, hasFirstHalfPerc, isLastInstallment]);
+
+    useEffect(() => {
+        if (isLastInstallment) {
+            setValue('payFull', true, { shouldValidate: true });
+            setValue('amount', '', { shouldValidate: true });
+        }
+    }, [isLastInstallment, setValue]);
 
     useEffect(() => {
         reset((formData) => ({
             ...formData,
+            payFull: isLastInstallment ? true : formData.payFull,
+            amount: isLastInstallment ? '' : formData.amount,
             transactionNo: '',
             chequeNo: '',
         }));
-    }, [paymentMethod, reset]);
+    }, [paymentMethod, reset, isLastInstallment]);
 
     const validateAmount = (value: string): boolean | string => {
         if (payFull) return true;
@@ -109,6 +133,8 @@ export default function InstallmentPaymentDialog({
         try {
             await onSubmit({
                 ...formData,
+                payFull: isLastInstallment ? true : Boolean(formData.payFull),
+                amount: isLastInstallment ? '' : formData.amount,
                 isFirstHalf: hasFirstHalfPerc ? Boolean(formData.isFirstHalf) : false,
             });
         } catch (error: any) {
@@ -255,9 +281,11 @@ export default function InstallmentPaymentDialog({
                                         Pay Full Amount
                                     </Typography>
                                     <Typography variant="caption" color="text.secondary">
-                                        {payFull
-                                            ? 'Full remaining balance will be recorded'
-                                            : 'Enter a custom partial payment below'}
+                                        {isLastInstallment
+                                            ? 'Final installment must be paid in full'
+                                            : payFull
+                                                ? 'Full remaining balance will be recorded'
+                                                : 'Enter a custom partial payment below'}
                                     </Typography>
                                 </Box>
                                 <Controller
@@ -265,8 +293,12 @@ export default function InstallmentPaymentDialog({
                                     control={control}
                                     render={({ field }) => (
                                         <Switch
-                                            checked={field.value}
-                                            onChange={(e) => field.onChange(e.target.checked)}
+                                            checked={payFull}
+                                            disabled={isLastInstallment || busy}
+                                            onChange={(e) => {
+                                                if (isLastInstallment) return;
+                                                field.onChange(e.target.checked);
+                                            }}
                                             color="primary"
                                         />
                                     )}
@@ -274,7 +306,7 @@ export default function InstallmentPaymentDialog({
                             </Box>
 
                             {/* Partial Amount Input */}
-                            {!payFull && (
+                            {!payFull && !isLastInstallment && (
                                 <Controller
                                     name="amount"
                                     control={control}
