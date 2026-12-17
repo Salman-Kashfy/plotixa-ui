@@ -276,8 +276,17 @@ function BookingForm({
         watched.tenure,
     ]);
 
-    const fixedTotal = n(watched.tokenAmount) + n(watched.bookingAmount) + n( Boolean(watched.payAllocation) ? watched.allocationAmount : 0)
-        + n(Boolean(watched.payConfirmation) ? watched.confirmationAmount : 0) + n(Boolean(watched.payStartOfWork) ? watched.startOfWorkAmount : 0) + n(possessionAfterInstallments ? watched.onPossessionAmount : 0);
+    // ... keep existing imports and helpers unchanged ...
+
+    const totalDownPayment = n(watched.tokenAmount)
+        + n(watched.bookingAmount)
+        + n(Boolean(watched.payAllocation) ? watched.allocationAmount : 0)
+        + n(Boolean(watched.payConfirmation) ? watched.confirmationAmount : 0)
+        + n(Boolean(watched.payStartOfWork) ? watched.startOfWorkAmount : 0);
+
+    const fixedTotal = totalDownPayment
+        + n(possessionAfterInstallments ? watched.onPossessionAmount : 0);
+
     const installmentTotal = installments.reduce((s, r) => s + r.amount, 0);
     const grandTotal = fixedTotal + installmentTotal;
 
@@ -400,6 +409,9 @@ function BookingForm({
             />
         </Grid>
     );
+
+    const isExactMatch =
+    Math.round(Number(grandTotal) * 100) === Math.round(Number(plotPrice) * 100);
 
     return (
         <form onSubmit={handleSubmit(onSubmit)}>
@@ -737,24 +749,28 @@ function BookingForm({
                     {plotPrice > 0 && fixedTotal > 0 && (
                         <Box sx={{ mt: 3, p: 2, bgcolor: 'action.hover', borderRadius: 1 }}>
                             <Grid container spacing={2}>
-                                <Grid size={{ xs: 6, sm: 3 }}>
+                                <Grid size={{ xs: 6, sm: 2.4 }}>
                                     <Typography variant="caption" color="text.secondary">Plot Price</Typography>
                                     <Typography variant="body2" fontWeight={600}>{fmt(plotPrice)}</Typography>
                                 </Grid>
-                                <Grid size={{ xs: 6, sm: 3 }}>
+                                <Grid size={{ xs: 6, sm: 2.4 }}>
                                     <Typography variant="caption" color="text.secondary">Fixed Payments</Typography>
                                     <Typography variant="body2" fontWeight={600}>{fmt(fixedTotal)}</Typography>
                                 </Grid>
-                                <Grid size={{ xs: 6, sm: 3 }}>
+                                <Grid size={{ xs: 6, sm: 2.4 }}>
+                                    <Typography variant="caption" color="text.secondary">Total Down Payment</Typography>
+                                    <Typography variant="body2" fontWeight={600}>{fmt(totalDownPayment)}</Typography>
+                                </Grid>
+                                <Grid size={{ xs: 6, sm: 2.4 }}>
                                     <Typography variant="caption" color="text.secondary">Installments Total</Typography>
                                     <Typography variant="body2" fontWeight={600}>{fmt(installmentTotal)}</Typography>
                                 </Grid>
-                                <Grid size={{ xs: 6, sm: 3 }}>
+                                <Grid size={{ xs: 6, sm: 2.4 }}>
                                     <Typography variant="caption" color="text.secondary">Grand Total</Typography>
                                     <Typography
                                         variant="body2"
                                         fontWeight={700}
-                                        color={Math.round(grandTotal) === plotPrice ? 'success.main' : 'error.main'}
+                                        color={isExactMatch ? 'success.main' : 'error.main'}
                                     >
                                         {fmt(grandTotal)}
                                     </Typography>
