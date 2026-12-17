@@ -45,7 +45,6 @@ export type BookingListItem = {
     onPossessionAmount: string;
     quarterlyAmount: string;
     totalUpfront: string;
-    remainingAmount: string;
     tenureMonths: number;
     monthlyInstallment: string;
     status: 'active' | 'completed' | 'cancelled';

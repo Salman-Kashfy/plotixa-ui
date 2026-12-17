@@ -684,7 +684,6 @@ function CustomerBookings({
                                     ['Possession Amount', booking.possessionAmountStatus === PossessionStatus.installments ? '-' : displayAmount(currencyCode, booking.onPossessionAmount)],
                                     ['Quarterly Amount', displayAmount(currencyCode, booking.quarterlyAmount)],
                                     ['Total Upfront', displayAmount(currencyCode, booking.totalUpfront)],
-                                    ['Remaining Amount', displayAmount(currencyCode, booking.remainingAmount)],
                                     ['Tenure', `${booking.tenureMonths || 0} months`],
                                     ['Monthly Installment', displayAmount(currencyCode, booking.monthlyInstallment)],
                                     ['Status', booking.status.charAt(0).toUpperCase() + booking.status.slice(1).toLowerCase() || '—'],

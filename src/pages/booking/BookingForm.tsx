@@ -268,13 +268,13 @@ function BookingForm({
 
     // ... keep existing imports and helpers unchanged ...
 
-    const totalDownPayment = n(watched.tokenAmount)
+    const totalUpfront = n(watched.tokenAmount)
         + n(watched.bookingAmount)
         + n(Boolean(watched.payAllocation) ? watched.allocationAmount : 0)
         + n(Boolean(watched.payConfirmation) ? watched.confirmationAmount : 0)
         + n(Boolean(watched.payStartOfWork) ? watched.startOfWorkAmount : 0);
 
-    const fixedTotal = totalDownPayment
+    const fixedTotal = totalUpfront
         + n(possessionAfterInstallments ? watched.onPossessionAmount : 0);
 
     const installmentTotal = installments.reduce((s, r) => s + r.amount, 0);
@@ -748,8 +748,8 @@ function BookingForm({
                                     <Typography variant="body2" fontWeight={600}>{fmt(fixedTotal)}</Typography>
                                 </Grid>
                                 <Grid size={{ xs: 6, sm: 2.4 }}>
-                                    <Typography variant="caption" color="text.secondary">Total Down Payment</Typography>
-                                    <Typography variant="body2" fontWeight={600}>{fmt(totalDownPayment)}</Typography>
+                                    <Typography variant="caption" color="text.secondary">Total Upfront</Typography>
+                                    <Typography variant="body2" fontWeight={600}>{fmt(totalUpfront)}</Typography>
                                 </Grid>
                                 <Grid size={{ xs: 6, sm: 2.4 }}>
                                     <Typography variant="caption" color="text.secondary">Installments Total</Typography>
