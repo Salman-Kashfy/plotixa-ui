@@ -713,7 +713,7 @@ function CustomerBookings({
                                                     installment: `Installment ${installment.installmentNumber}`,
                                                     dueDate: formatDate(installment.dueDate),
                                                     paidDate: formatDate(installment.paidDate),
-                                                    type: installmentType(installment),
+                                                    type: INSTALLMENT_TYPE[installment.type],
                                                     amount: displayAmount(currencyCode, installment.amount),
                                                     ledgerAmount: displayAmount(currencyCode, installment.ledgerAmount ?? 0),
                                                     status: (
@@ -769,7 +769,7 @@ function CustomerBookings({
                                                         <TableCell>{installment.installmentNumber}</TableCell>
                                                         <TableCell sx={{ whiteSpace: 'nowrap' }}>{formatDate(installment.dueDate)}</TableCell>
                                                         <TableCell sx={{ whiteSpace: 'nowrap' }}>{formatDate(installment.paidDate)}</TableCell>
-                                                        <TableCell sx={{ whiteSpace: 'nowrap' }}>{installmentType(installment)}</TableCell>
+                                                        <TableCell sx={{ whiteSpace: 'nowrap' }}>{INSTALLMENT_TYPE[installment.type]}</TableCell>
                                                         <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
                                                             {displayAmount(currencyCode, installment.amount)}
                                                         </TableCell>

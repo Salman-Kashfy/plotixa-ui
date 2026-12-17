@@ -55,7 +55,7 @@ const POSSESSION_OPTIONS = [
 
 type TypeColor = 'default' | 'warning' | 'info' | 'secondary' | 'success';
 
-const TYPE_META: Record<string, { label: string; color: TypeColor }> = {
+const INSTALLMENT_TYPE: Record<string, { label: string; color: TypeColor }> = {
     'monthly': { label: 'Monthly', color: 'default' },
     'monthly+quarterly': { label: 'Monthly + Quarterly', color: 'warning' },
     'monthly+allocation': { label: 'Monthly + Allocation', color: 'info' },
@@ -65,7 +65,7 @@ const TYPE_META: Record<string, { label: string; color: TypeColor }> = {
 
 const getTypeMeta = (type: string) => {
     const key = String(type || '')
-    return TYPE_META[key] || { label: String(type || 'Monthly'), color: 'default' as TypeColor };
+    return INSTALLMENT_TYPE[key] || { label: String(type || 'Monthly'), color: 'default' as TypeColor };
 };
 
 function BookingForm({
