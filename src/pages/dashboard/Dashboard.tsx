@@ -10,6 +10,7 @@ import SellOutlinedIcon from '@mui/icons-material/SellOutlined';
 import LandscapeOutlinedIcon from '@mui/icons-material/LandscapeOutlined';
 import AccountBalanceWalletOutlinedIcon from '@mui/icons-material/AccountBalanceWalletOutlined';
 import EventBusyOutlinedIcon from '@mui/icons-material/EventBusyOutlined';
+import VerifiedIcon from '@mui/icons-material/Verified';
 import {DashboardStats} from "../../services/dashboard.service";
 import DashboardStat from './DashboardStat'
 import OverdueBookingsModal from './OverdueBookingsModal'
@@ -30,6 +31,7 @@ function Dashboard() {
         bookedPlots: 0,
         soldPlots: 0,
         overduePayments: 0,
+        possessionReady: 0,
     })
     const currencyCode = adminContext.projects?.find(
         (project: any) => project.uuid === adminContext.projectUuid,
@@ -44,6 +46,7 @@ function Dashboard() {
                 bookedPlots: 0,
                 soldPlots: 0,
                 overduePayments: 0,
+                possessionReady: 0,
             });
             setStatsLoader(false);
             return;
@@ -56,6 +59,7 @@ function Dashboard() {
                     bookedPlots: Number(response.data.bookedPlots || 0),
                     soldPlots: Number(response.data.soldPlots || 0),
                     overduePayments: Number(response.data.overduePayments || 0),
+                    possessionReady: Number(response.data.possessionReady || 0),
                 })
             }
             setStatsLoader(false)
@@ -120,6 +124,16 @@ function Dashboard() {
                         title="Overdue Installment"
                         icon={<EventBusyOutlinedIcon sx={{ color: '#fff' }} />}
                         iconBg="error.main"
+                        loading={statsLoader}
+                        onClick={() => setOverdueModalOpen(true)}
+                    />
+                </Grid>
+                <Grid size={{ xs: 12, sm: 6, xl: 3 }}>
+                    <DashboardStat
+                        value={dashboardStats.possessionReady}
+                        title="Possession Ready"
+                        icon={<VerifiedIcon sx={{ color: '#fff' }} />}
+                        iconBg="primary.main"
                         loading={statsLoader}
                         onClick={() => setOverdueModalOpen(true)}
                     />
