@@ -107,6 +107,12 @@ export const GetPayment = async (uuid: string, projectUuid: string): Promise<Pay
 export type PayInstallmentPayload = {
     projectUuid: string;
     installmentUuid: string;
+    payFull?: boolean;
+    amount?: string;
+    paymentMethod: PaymentMethod;
+    transactionNo?: string;
+    chequeNo?: string;
+    isFirstHalf?: boolean;
 };
 
 export const PayInstallment = async (data: PayInstallmentPayload) => {

@@ -27,6 +27,7 @@ import { ToastContext } from '../../hooks/ToastContext';
 import PageTitle from '../../components/PageTitle';
 import AppDialog from '../../components/AppDialog';
 import ListingCard from '../../components/ListingCard';
+import InstallmentPaymentDialog from '../../components/InstallmentPaymentDialog';
 import { GetCustomer, type Customer } from '../../services/customer.service';
 import { GetBookings, GetInstallments } from '../../services/booking.service';
 import { GetTokens, UpsertToken, RefundToken, getTokenExpiresInDays } from '../../services/token.service';
@@ -367,7 +368,7 @@ function CustomerBookings({
     const [detailLoading, setDetailLoading] = useState<Record<string, boolean>>({});
     const [detailErrors, setDetailErrors] = useState<Record<string, string>>({});
     const [paymentTarget, setPaymentTarget] = useState<{ booking: any; installment: any } | null>(null);
-    const [paying, setPaying] = useState(false);
+    const [paymentDialogLoading, setPaymentDialogLoading] = useState(false);
     const toastContext: any = useContext(ToastContext);
 
     useEffect(() => {
@@ -478,23 +479,40 @@ function CustomerBookings({
             });
     }, [targetBookingUuid, bookings, projectUuid]);
 
-    const payInstallment = () => {
+    const payInstallment = async (formData: any) => {
         if (!paymentTarget) return;
-        setPaying(true);
-        PayInstallment({
-            projectUuid,
-            installmentUuid: paymentTarget.installment.uuid,
-        }).then((response) => {
-            if (!response.status) {
-                toastContext.setToastSeverity('error');
-                toastContext.setToastMessage(response.message || 'Unable to pay installment.');
-                toastContext.setToast(true);
-                return;
+        setPaymentDialogLoading(true);
+        try {
+            const payload: any = {
+                projectUuid,
+                installmentUuid: paymentTarget.installment.uuid,
+                paymentMethod: formData.paymentMethod,
+                payFull: formData.payFull,
+                isFirstHalf: formData.isFirstHalf,
+            };
+
+            if (!formData.payFull && formData.amount) {
+                payload.amount = formData.amount;
             }
+
+            if (formData.paymentMethod === PaymentMethod.online && formData.transactionNo) {
+                payload.transactionNo = formData.transactionNo;
+            }
+
+            if (formData.paymentMethod === PaymentMethod.cheque && formData.chequeNo) {
+                payload.chequeNo = formData.chequeNo;
+            }
+
+            const response = await PayInstallment(payload);
+            if (!response.status) {
+                throw new Error(response.message || 'Unable to pay installment.');
+            }
+
             toastContext.setToastSeverity('success');
             toastContext.setToastMessage(response.message || 'Installment paid successfully.');
             toastContext.setToast(true);
             setPaymentTarget(null);
+
             const bookingId = paymentTarget.booking.uuid;
             const paidDate = response.data?.paidDate || dayjs().format('YYYY-MM-DD');
             setBookingDetails((current) => ({
@@ -509,11 +527,11 @@ function CustomerBookings({
                         : installment,
                 ),
             }));
-        }).catch(() => {
-            toastContext.setToastSeverity('error');
-            toastContext.setToastMessage('Unable to pay installment. Please try again.');
-            toastContext.setToast(true);
-        }).finally(() => setPaying(false));
+        } catch (error: any) {
+            throw new Error(error?.message || 'Unable to pay installment. Please try again.');
+        } finally {
+            setPaymentDialogLoading(false);
+        }
     };
 
     const formatDate = (value?: string | null) =>
@@ -646,6 +664,7 @@ function CustomerBookings({
                                                     paidDate: formatDate(installment.paidDate),
                                                     type: installmentType(installment),
                                                     amount: displayAmount(currencyCode, installment.amount),
+                                                    ledgerAmount: displayAmount(currencyCode, installment.ledgerAmount ?? 0),
                                                     status: (
                                                         <Chip
                                                             label={installment.status}
@@ -675,6 +694,7 @@ function CustomerBookings({
                                                     { id: 'paidDate', label: 'Paid Date', minWidth: 140 },
                                                     { id: 'type', label: 'Type', minWidth: 160 },
                                                     { id: 'amount', label: 'Amount', minWidth: 120 },
+                                                    { id: 'ledgerAmount', label: 'Ledger Amount', minWidth: 120 },
                                                     { id: 'status', label: 'Status', minWidth: 100 },
                                                     { id: 'actions', label: 'Actions', minWidth: 80 },
                                                 ]}
@@ -683,7 +703,7 @@ function CustomerBookings({
                                     </Stack>
                                 ) : (
                                     <TableContainer sx={{ maxWidth: '100%', overflowX: 'auto' }}>
-                                        <Table size="small" sx={{ minWidth: 760 }}>
+                                        <Table size="small" sx={{ minWidth: 880 }}>
                                             <TableHead>
                                                 <TableRow>
                                                     <TableCell>#</TableCell>
@@ -691,6 +711,7 @@ function CustomerBookings({
                                                     <TableCell>Paid Date</TableCell>
                                                     <TableCell>Type</TableCell>
                                                     <TableCell align="right">Amount</TableCell>
+                                                    <TableCell align="right">Ledger Amount</TableCell>
                                                     <TableCell align="right">Status</TableCell>
                                                     <TableCell align="right">Actions</TableCell>
                                                 </TableRow>
@@ -704,6 +725,9 @@ function CustomerBookings({
                                                         <TableCell sx={{ whiteSpace: 'nowrap' }}>{installmentType(installment)}</TableCell>
                                                         <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
                                                             {displayAmount(currencyCode, installment.amount)}
+                                                        </TableCell>
+                                                        <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
+                                                            {displayAmount(currencyCode, installment.ledgerAmount)}
                                                         </TableCell>
                                                         <TableCell align="right">
                                                             <Chip
@@ -752,15 +776,13 @@ function CustomerBookings({
                     rowsPerPageOptions={[]}
                 />
             ) : null}
-            <AppDialog
+            <InstallmentPaymentDialog
                 open={Boolean(paymentTarget)}
-                handleDialogClose={() => !paying && setPaymentTarget(null)}
-                title={'Pay Installment'}
-                body={paymentTarget
-                    ? <>Pay installment {paymentTarget.installment.installmentNumber} — <strong>{formatDate(paymentTarget.installment.dueDate)}</strong> ({displayAmount(currencyCode, paymentTarget.installment.amount)})</>
-                    : ''}
-                dialogBtnLoading={paying}
-                dialogBtnLabel="Pay"
+                installment={paymentTarget?.installment || null}
+                booking={paymentTarget?.booking || null}
+                currencyCode={currencyCode}
+                loading={paymentDialogLoading}
+                onClose={() => setPaymentTarget(null)}
                 onSubmit={payInstallment}
             />
         </Stack>
