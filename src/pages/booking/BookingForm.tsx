@@ -15,7 +15,7 @@ import { GetPlots } from '../../services/plot.service';
 import { GetCategories } from '../../services/category.service';
 import { PaymentMethod } from '../../services/payment.service';
 import { AdminContext } from '../../hooks/AdminContext';
-import { TENURE_OPTIONS } from '../../utils/constants';
+import { TENURE_OPTIONS, INSTALLMENT_TYPE, type TypeColor } from '../../utils/constants';
 import dayjs from 'dayjs';
 import {
     PreviewInstallmentPlan,
@@ -52,16 +52,6 @@ const POSSESSION_OPTIONS = [
     { value: false, label: 'Installments' },
     { value: true, label: 'After Installments' },
 ];
-
-type TypeColor = 'default' | 'warning' | 'info' | 'secondary' | 'success';
-
-const INSTALLMENT_TYPE: Record<string, { label: string; color: TypeColor }> = {
-    'monthly': { label: 'Monthly', color: 'default' },
-    'monthly+quarterly': { label: 'Monthly + Quarterly', color: 'warning' },
-    'monthly+allocation': { label: 'Monthly + Allocation', color: 'info' },
-    'monthly+confirmation': { label: 'Monthly + Confirmation', color: 'secondary' },
-    'monthly+startOfWork': { label: 'Monthly + Start of Work', color: 'success' },
-};
 
 const getTypeMeta = (type: string) => {
     const key = String(type || '')

@@ -37,7 +37,7 @@ import {
 } from '../../services/payment.service';
 import { hasPermission } from '../../utils/permissions';
 import TokenForm from '../token/TokenForm';
-import { PERMISSIONS, ROUTES, TOKEN_STATUS, TOKEN_STATUS_COLOR } from '../../utils/constants';
+import { PERMISSIONS, ROUTES, TOKEN_STATUS, TOKEN_STATUS_COLOR, INSTALLMENT_TYPE } from '../../utils/constants';
 import { displayAmount } from '../../utils/format';
 
 type TabPanelProps = {
@@ -713,7 +713,7 @@ function CustomerBookings({
                                                     installment: `Installment ${installment.installmentNumber}`,
                                                     dueDate: formatDate(installment.dueDate),
                                                     paidDate: formatDate(installment.paidDate),
-                                                    type: INSTALLMENT_TYPE[installment.type],
+                                                    type: INSTALLMENT_TYPE[installment.type].label,
                                                     amount: displayAmount(currencyCode, installment.amount),
                                                     ledgerAmount: displayAmount(currencyCode, installment.ledgerAmount ?? 0),
                                                     status: (
@@ -769,7 +769,7 @@ function CustomerBookings({
                                                         <TableCell>{installment.installmentNumber}</TableCell>
                                                         <TableCell sx={{ whiteSpace: 'nowrap' }}>{formatDate(installment.dueDate)}</TableCell>
                                                         <TableCell sx={{ whiteSpace: 'nowrap' }}>{formatDate(installment.paidDate)}</TableCell>
-                                                        <TableCell sx={{ whiteSpace: 'nowrap' }}>{INSTALLMENT_TYPE[installment.type]}</TableCell>
+                                                        <TableCell sx={{ whiteSpace: 'nowrap' }}>{INSTALLMENT_TYPE[installment.type].label}</TableCell>
                                                         <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
                                                             {displayAmount(currencyCode, installment.amount)}
                                                         </TableCell>

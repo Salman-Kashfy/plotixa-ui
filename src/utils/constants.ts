@@ -617,3 +617,13 @@ export const TOKEN_STATUS_COLOR: Record<TOKEN_STATUS, 'success' | 'error' | 'war
     [TOKEN_STATUS.CONVERTED]: 'warning',
     [TOKEN_STATUS.REFUNDED]: 'warning',
 };
+
+export type TypeColor = 'default' | 'warning' | 'info' | 'secondary' | 'success';
+
+export const INSTALLMENT_TYPE: Record<string, { label: string; color: TypeColor }> = {
+    'monthly': { label: 'Monthly', color: 'default' },
+    'monthly+quarterly': { label: 'Monthly + Quarterly', color: 'warning' },
+    'monthly+allocation': { label: 'Monthly + Allocation', color: 'info' },
+    'monthly+confirmation': { label: 'Monthly + Confirmation', color: 'secondary' },
+    'monthly+startOfWork': { label: 'Monthly + Start of Work', color: 'success' },
+};
