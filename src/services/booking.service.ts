@@ -115,13 +115,20 @@ export const GetBooking = async (id: string, projectUuid?: string) => {
     return response?.status ? response.data : {};
 };
 
+export enum InstallmentStatus {
+    PENDING = 'pending',
+    PAID = 'paid',
+    LEDGER = 'ledger',
+    OVERDUE = 'overdue',
+}
+
 export type Installment = {
     uuid: string;
     installmentNumber: number;
     amount: string;
     dueDate: string;
     paidDate: string | null;
-    status: 'pending' | 'paid' | 'overdue';
+    status: InstallmentStatus;
     type?: 'monthly' | 'monthly+quaterly';
 };
 

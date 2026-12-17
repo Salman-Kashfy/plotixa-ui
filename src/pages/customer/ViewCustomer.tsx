@@ -29,7 +29,7 @@ import AppDialog from '../../components/AppDialog';
 import ListingCard from '../../components/ListingCard';
 import InstallmentPaymentDialog from '../../components/InstallmentPaymentDialog';
 import { GetCustomer, type Customer } from '../../services/customer.service';
-import { GetBookings, GetInstallments } from '../../services/booking.service';
+import { GetBookings, GetInstallments, InstallmentStatus } from '../../services/booking.service';
 import { GetTokens, UpsertToken, RefundToken, getTokenExpiresInDays } from '../../services/token.service';
 import {
     GetPayments, PayInstallment, type Payment, PossessionStatus, PossessionStatusLabel,
@@ -371,6 +371,18 @@ function CustomerBookings({
     const [paymentDialogLoading, setPaymentDialogLoading] = useState(false);
     const toastContext: any = useContext(ToastContext);
 
+    const getColor = (status:InstallmentStatus) => {
+        switch (status) {
+            case InstallmentStatus.PAID:
+            case InstallmentStatus.LEDGER: 
+                return 'success';
+            case InstallmentStatus.OVERDUE:
+                return 'error';
+            default:
+                return 'default';
+        }
+    }
+
     useEffect(() => {
         let active = true;
         setLoading(true);
@@ -450,6 +462,52 @@ function CustomerBookings({
         }
     };
 
+    const refreshBookingAndInstallments = async (bookingId: string) => {
+        setDetailLoading((current) => ({ ...current, [bookingId]: true }));
+        setDetailErrors((current) => ({ ...current, [bookingId]: '' }));
+
+        try {
+            const [bookingsRes, installmentsRes] = await Promise.all([
+                GetBookings(
+                    { page: page + 1, perPage: 10 },
+                    { projectUuid, customerUuid: customer.uuid },
+                ),
+                GetInstallments(projectUuid, bookingId),
+            ]);
+
+            // Update only the matching booking in the list
+            const updatedBooking = (bookingsRes.data?.list || []).find(
+                (b: any) => (b.uuid || b.id) === bookingId,
+            );
+            if (updatedBooking) {
+                setBookings((current) =>
+                    current.map((b) =>
+                        (b.uuid || b.id) === bookingId ? updatedBooking : b,
+                    ),
+                );
+            }
+
+            if (installmentsRes.status) {
+                setBookingDetails((current) => ({
+                    ...current,
+                    [bookingId]: installmentsRes.data,
+                }));
+            } else {
+                setDetailErrors((current) => ({
+                    ...current,
+                    [bookingId]: installmentsRes.message || 'Unable to refresh the installment plan.',
+                }));
+            }
+        } catch (err: any) {
+            setDetailErrors((current) => ({
+                ...current,
+                [bookingId]: err?.message || 'Unable to refresh booking details.',
+            }));
+        } finally {
+            setDetailLoading((current) => ({ ...current, [bookingId]: false }));
+        }
+    };
+
     useEffect(() => {
         if (!targetBookingUuid || !bookings.length) return;
         if (!bookings.some((booking) => (booking.uuid || booking.id) === targetBookingUuid)) return;
@@ -508,25 +566,14 @@ function CustomerBookings({
                 throw new Error(response.message || 'Unable to pay installment.');
             }
 
+            const bookingId = paymentTarget.booking.uuid || paymentTarget.booking.id;
+
             toastContext.setToastSeverity('success');
             toastContext.setToastMessage(response.message || 'Installment paid successfully.');
             toastContext.setToast(true);
             setPaymentTarget(null);
 
-            const bookingId = paymentTarget.booking.uuid;
-            const paidDate = response.data?.paidDate || dayjs().format('YYYY-MM-DD');
-            setBookingDetails((current) => ({
-                ...current,
-                [bookingId]: (current[bookingId] || []).map((installment: any) =>
-                    installment.installmentNumber === paymentTarget.installment.installmentNumber
-                        ? {
-                            ...installment,
-                            status: 'paid',
-                            paidDate,
-                        }
-                        : installment,
-                ),
-            }));
+            await refreshBookingAndInstallments(bookingId);
         } catch (error: any) {
             throw new Error(error?.message || 'Unable to pay installment. Please try again.');
         } finally {
@@ -605,7 +652,7 @@ function CustomerBookings({
                                     {currencyCode} {Number(booking.plotPrice || 0).toLocaleString()}
                                 </Typography>
                                 <Chip
-                                    label={booking.status}
+                                    label={booking.status.charAt(0).toUpperCase() + booking.status.slice(1).toLowerCase()}
                                     color={booking.status === 'active'
                                         ? 'success'
                                         : booking.status === 'completed'
@@ -636,7 +683,7 @@ function CustomerBookings({
                                     ['Remaining Amount', displayAmount(currencyCode, booking.remainingAmount)],
                                     ['Tenure', `${booking.tenureMonths || 0} months`],
                                     ['Monthly Installment', displayAmount(currencyCode, booking.monthlyInstallment)],
-                                    ['Status', booking.status || '—'],
+                                    ['Status', booking.status.charAt(0).toUpperCase() + booking.status.slice(1).toLowerCase() || '—'],
                                     ['Created At', formatDate(booking.createdAt)],
                                 ].map(([label, value]) => (
                                     <Grid key={String(label)} size={{ xs: 12, sm: 6, md: 3 }}>
@@ -668,15 +715,11 @@ function CustomerBookings({
                                                     status: (
                                                         <Chip
                                                             label={installment.status}
-                                                            color={installment.status === 'paid'
-                                                                ? 'success'
-                                                                : installment.status === 'overdue'
-                                                                    ? 'error'
-                                                                    : 'warning'}
+                                                            color={getColor(installment.status)}
                                                             size="small"
                                                         />
                                                     ),
-                                                    actions: installment.status !== 'paid' && installment.uuid ? (
+                                                    actions: ![InstallmentStatus.PAID,InstallmentStatus.LEDGER].includes(installment.status) && installment.uuid ? (
                                                         <Button
                                                             onClick={() => setPaymentTarget({ booking, installment })}
                                                             color="primary"
@@ -713,7 +756,7 @@ function CustomerBookings({
                                                     <TableCell align="right">Amount</TableCell>
                                                     <TableCell align="right">Ledger Amount</TableCell>
                                                     <TableCell align="right">Status</TableCell>
-                                                    <TableCell align="right">Actions</TableCell>
+                                                    <TableCell align="right"></TableCell>
                                                 </TableRow>
                                             </TableHead>
                                             <TableBody>
@@ -727,21 +770,17 @@ function CustomerBookings({
                                                             {displayAmount(currencyCode, installment.amount)}
                                                         </TableCell>
                                                         <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
-                                                            {displayAmount(currencyCode, installment.ledgerAmount)}
+                                                            {displayAmount(currencyCode, installment.ledgerAmount ?? 0)}
                                                         </TableCell>
                                                         <TableCell align="right">
                                                             <Chip
-                                                                label={installment.status}
-                                                                color={installment.status === 'paid'
-                                                                    ? 'success'
-                                                                    : installment.status === 'overdue'
-                                                                        ? 'error'
-                                                                        : 'warning'}
+                                                                label={installment.status.charAt(0).toUpperCase() + installment.status.slice(1).toLowerCase()}
+                                                                color={getColor(installment.status)}
                                                                 size="small"
                                                             />
                                                         </TableCell>
                                                         <TableCell align="right">
-                                                            {installment.status !== 'paid' && installment.uuid ? (
+                                                            {![InstallmentStatus.PAID,InstallmentStatus.LEDGER].includes(installment.status) && installment.uuid ? (
                                                                 <Button
                                                                     onClick={() => setPaymentTarget({ booking, installment })}
                                                                     color="primary"

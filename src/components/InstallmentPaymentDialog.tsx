@@ -50,8 +50,8 @@ export default function InstallmentPaymentDialog({
     const ledgerAmount = hasLedgerAmount ? Number(installment.ledgerAmount) : 0;
     const totalDue = installment ? (installmentAmount + ledgerAmount).toString() : '0';
 
-    const selectedPlot = booking?.plot;
-    const hasFirstHalfPerc = selectedPlot?.firstHalfPerc != null;
+    const hasFirstHalfPerc =
+        booking?.firstHalfPerc != null && Number(booking.firstHalfPerc) > 0;
 
     const defaultValues: PaymentFormData = {
         paymentMethod: '',
@@ -73,7 +73,10 @@ export default function InstallmentPaymentDialog({
 
     useEffect(() => {
         if (open) {
-            reset(defaultValues);
+            reset({
+                ...defaultValues,
+                isFirstHalf: hasFirstHalfPerc,
+            });
             setSubmitError('');
         }
     }, [open, reset, hasFirstHalfPerc]);
@@ -87,14 +90,15 @@ export default function InstallmentPaymentDialog({
     }, [paymentMethod, reset]);
 
     const validateAmount = (value: string): boolean | string => {
-        if (!payFull && !value) {
-            return 'Amount is required when paying a partial amount';
-        }
-        if (!payFull && value) {
-            const numAmount = Number(value);
-            const maxAmount = Number(totalDue);
-            if (numAmount <= 0) return 'Amount must be greater than 0';
-            if (numAmount > maxAmount) return `Amount cannot exceed ${displayAmount(currencyCode, totalDue)}`;
+        if (payFull) return true;
+        if (!value) return 'Amount is required when paying a partial amount';
+
+        const amountMinor = Math.round(Number(value) * 100);
+        const maxMinor = Math.round(Number(totalDue) * 100);
+
+        if (amountMinor <= 0) return 'Amount must be greater than 0';
+        if (amountMinor > maxMinor + 99) {
+            return `Amount cannot exceed ${currencyCode} ${(maxMinor / 100).toFixed(2)}`;
         }
         return true;
     };
@@ -103,7 +107,10 @@ export default function InstallmentPaymentDialog({
         setSubmitError('');
         setIsSubmitting(true);
         try {
-            await onSubmit(formData);
+            await onSubmit({
+                ...formData,
+                isFirstHalf: hasFirstHalfPerc ? Boolean(formData.isFirstHalf) : false,
+            });
         } catch (error: any) {
             setSubmitError(error?.message || 'Unable to process payment. Please try again.');
         } finally {
