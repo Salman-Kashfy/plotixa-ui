@@ -55,9 +55,9 @@ export type BookingListItem = {
 
 export enum BookingStatus {
     ACTIVE = 'active',
-    POSSESSION_READY = 'possession_ready',
     COMPLETED = 'completed',
     CANCELLED = 'cancelled',
+    POSSESSION_READY = 'possession_ready',
 }
 
 export const BookingStatusLabel: Record<BookingStatus, string> = {

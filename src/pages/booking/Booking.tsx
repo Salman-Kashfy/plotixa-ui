@@ -3,17 +3,18 @@ import {
     Card, CardContent, Box, Stack, CircularProgress,
     Table, TableBody, TableCell, TableContainer,
     TableFooter, TableHead, TablePagination, TableRow,
-    IconButton, Chip,
-    useTheme, useMediaQuery,
+    IconButton, Chip, FormControl,
+    useTheme, useMediaQuery, Select, InputLabel, MenuItem
 } from '@mui/material';
-import { NavLink } from 'react-router-dom';
+import Grid from '@mui/material/Grid2';
+import { NavLink, useSearchParams } from 'react-router-dom';
 import ModeEditIcon from '@mui/icons-material/ModeEdit';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import { BreadcrumbContext } from '../../hooks/BreadcrumbContext';
 import { AdminContext } from '../../hooks/AdminContext';
 import { ROUTES, constants, PERMISSIONS } from '../../utils/constants';
 import { hasPermission } from '../../utils/permissions';
-import { GetBookings } from '../../services/booking.service';
+import { BookingStatusLabel, GetBookings, BookingStatus } from '../../services/booking.service';
 import PageTitle from '../../components/PageTitle';
 import TableSpinner from '../../components/TableSpinner';
 import NoRowsFound from '../../components/NoRowsFound';
@@ -21,13 +22,17 @@ import ListingCard from '../../components/ListingCard';
 
 function Booking() {
     const theme = useTheme();
-    const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+    const isMobile = useMediaQuery(theme.breakpoints.down('md'));
+    const [searchParams, setSearchParams] = useSearchParams();
     const breadcrumbContext: any = useContext(BreadcrumbContext);
     const adminContext: any = useContext(AdminContext);
     const currencyCode = adminContext.projects?.find(
         (p: any) => p.uuid === adminContext.projectUuid
     )?.currencyCode || '';
-
+    const statusParam = (searchParams.get('status') || '');
+    const validStatusParam = Object.values(BookingStatus).includes(statusParam as BookingStatus)
+            ? statusParam : ''
+    const [status, setStatus] = useState(validStatusParam);
     const [page, setPage] = useState(0);
     const [paging, setPaging] = useState({ page: 1, perPage: constants.PER_PAGE, total: 0, totalPages: 0 });
     const [loading, setLoading] = useState(true);
@@ -40,13 +45,13 @@ function Booking() {
     };
 
     const columns = [
-        { id: 'plot',        label: 'Plot',         minWidth: 120 },
-        { id: 'customer',    label: 'Customer',     minWidth: 160 },
-        { id: 'plotPrice',   label: 'Plot Price',   minWidth: 130 },
-        { id: 'tenure',      label: 'Tenure',       minWidth: 110 },
-        { id: 'monthly',     label: 'Monthly',      minWidth: 130 },
-        { id: 'status',      label: 'Status',       minWidth: 110 },
-        { id: 'actions',     label: 'Actions',      minWidth: 100 },
+        { id: 'plot', label: 'Plot', minWidth: 120 },
+        { id: 'customer', label: 'Customer', minWidth: 160 },
+        { id: 'plotPrice', label: 'Plot Price', minWidth: 130 },
+        { id: 'tenure', label: 'Tenure', minWidth: 110 },
+        { id: 'monthly', label: 'Monthly', minWidth: 130 },
+        { id: 'status', label: 'Status', minWidth: 110 },
+        { id: 'actions', label: 'Actions', minWidth: 100 },
     ];
 
     const fmt = (val: string | number) => `${currencyCode} ${Number(val || 0).toLocaleString(undefined, {
@@ -55,6 +60,18 @@ function Booking() {
     })}`;
 
     const handleChangePage = (_event: unknown, newPage: number) => setPage(newPage);
+    const handleStatusChange = (value: string) => {
+        setStatus(value);
+        setPage(0);
+        setSearchParams((params) => {
+            if (value) {
+                params.set('status', value.toLowerCase());
+            } else {
+                params.delete('status');
+            }
+            return params;
+        });
+    };
 
     const fetchRows = () => {
         if (!loading) setLoading(true);
@@ -66,7 +83,7 @@ function Booking() {
         }
         GetBookings(
             { page: page + 1, perPage: constants.PER_PAGE },
-            { projectUuid: adminContext.projectUuid },
+            { projectUuid: adminContext.projectUuid, status: status || undefined },
         ).then((response) => {
             const list = response.data?.list || [];
             setRows(list.map((e: any) => ({
@@ -78,7 +95,7 @@ function Booking() {
                 monthly: fmt(e.monthlyInstallment),
                 status: (
                     <Chip
-                        label={e.status}
+                        label={BookingStatusLabel[e.status as BookingStatus]}
                         color={e.status === 'active' ? 'success' : e.status === 'completed' ? 'primary' : 'default'}
                         size="small"
                     />
@@ -118,11 +135,33 @@ function Booking() {
         breadcrumbContext.setBreadcrumb([{ name: 'Bookings' }]);
     }, []);
 
-    useEffect(() => { fetchRows(); }, [page, adminContext.projectUuid]);
+    useEffect(() => {
+        setStatus(validStatusParam);
+        setPage(0);
+    }, [searchParams]);
+
+    useEffect(() => { fetchRows(); }, [page, adminContext.projectUuid, status]);
 
     return (
         <>
             <PageTitle title="Bookings" btn={btn} />
+            <Card sx={{ mb: 3 }}>
+                <CardContent sx={{ p: 3 }}>
+                    <Grid container spacing={2}>
+                        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+                            <FormControl variant="standard" fullWidth>
+                                <InputLabel>Status</InputLabel>
+                                <Select value={status} onChange={(e) => handleStatusChange(e.target.value)} label="Status">
+                                    <MenuItem value="">All</MenuItem>
+                                    {Object.values(BookingStatus).map((s) => (
+                                        <MenuItem key={s} value={s}>{BookingStatusLabel[s]}</MenuItem>
+                                    ))}
+                                </Select>
+                            </FormControl>
+                        </Grid>
+                    </Grid>
+                </CardContent>
+            </Card>
             <Card>
                 <CardContent sx={{ p: 3 }}>
                     <Box>
