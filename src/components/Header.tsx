@@ -80,7 +80,6 @@ function Header({
     const navigate = useNavigate();
     const [anchorElUser, setAnchorElUser] = useState<null | HTMLElement>(null);
     const projects = adminContext.projects || [];
-    console.log({adminContext})
     const [selectedProjectUuid, setSelectedProjectUuid] = useState<string>(adminContext.projectUuid || adminContext.admin.defaultProjectUuid || '');
 
     const handleProjectChange = (uuid: string) => {
