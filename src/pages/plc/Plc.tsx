@@ -15,6 +15,7 @@ import AppDialog from '../../components/AppDialog';
 import { AdminContext } from '../../hooks/AdminContext';
 import { BreadcrumbContext } from '../../hooks/BreadcrumbContext';
 import { DeletePlc, GetPlc, GetPlcs, UpsertPlc, type Plc as PlcRecord } from '../../services/plc.service';
+import { displayAmount } from '../../utils/format';
 
 const errorMessage = (error: unknown, fallback: string) => error instanceof Error ? error.message : fallback;
 
@@ -101,8 +102,8 @@ function PlcProject({ projectUuid }: { projectUuid: string }) {
     const save = async (formData: FormValues) => {
         const trimmedName = formData.name.trim();
         const value = Number(formData.price);
-        if (!trimmedName || !/^\d+$/.test(formData.price) || !Number.isSafeInteger(value)) {
-            setFormError('Enter a name and a non-negative whole number for the price.');
+        if (!trimmedName || !/^\d+(\.\d+)?$/.test(formData.price) || !Number.isFinite(value) || value <= 0) {
+            setFormError('Enter a name and a valid positive number for the price.');
             return;
         }
         setSaving(true);
@@ -139,9 +140,6 @@ function PlcProject({ projectUuid }: { projectUuid: string }) {
         { id: 'actions', label: 'Actions', minWidth: 130, align: 'center' as const },
     ];
 
-    const displayPrice = (price: number) => 
-        `${currencyCode ? `${currencyCode} ` : ''}${price.toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
-
     return (
         <>
             <PageTitle title="Preferential Location Charges" btn={{ label: 'Add PLC', show: true, disabled: !projectUuid, onClick: openCreate }} />
@@ -169,7 +167,7 @@ function PlcProject({ projectUuid }: { projectUuid: string }) {
                                         {items.map((item) => (
                                             <TableRow key={item.uuid}>
                                                 <TableCell>{item.name}</TableCell>
-                                                <TableCell>{displayPrice(item.price)}</TableCell>
+                                                <TableCell>{displayAmount(currencyCode, item.price)}</TableCell>
                                                 <TableCell align="center">
                                                     <Box sx={{ display: 'flex', gap: 0.5, justifyContent: 'center', flexWrap: 'wrap' }}>
                                                         <Tooltip title="Edit"><IconButton aria-label={`Edit ${item.name}`} color="warning" size={isMobile ? 'small' : 'medium'} onClick={() => void openEdit(item)}><EditIcon fontSize={isMobile ? 'small' : 'inherit'} /></IconButton></Tooltip>
@@ -219,11 +217,11 @@ function PlcProject({ projectUuid }: { projectUuid: string }) {
                                         rules={{
                                             required: { value: true, message: 'Price is required' },
                                             validate: (price) => {
-                                                if (!/^\d+$/.test(price)) {
-                                                    return 'Enter a non-negative whole number';
+                                                if (!/^\d+(\.\d+)?$/.test(price)) {
+                                                    return 'Enter a valid positive number';
                                                 }
                                                 const value = Number(price);
-                                                return Number.isSafeInteger(value) ? true : 'Invalid price';
+                                                return Number.isFinite(value) && value > 0 ? true : 'Invalid price';
                                             },
                                         }}
                                         render={({ field, fieldState: { error } }) => (

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Box, Checkbox, CircularProgress, FormControlLabel, FormHelperText, Typography } from '@mui/material';
 import { GetPlcs } from '../../services/plc.service';
+import { displayAmount } from '../../utils/format';
 
 type Plc = { uuid: string; name: string; price: number };
 
@@ -24,7 +25,7 @@ export default function PlcCheckboxes({ projectUuid, currencyCode, selectedUuids
         GetPlcs(projectUuid).then((data) => {
             setPlcs(data);
             const priceMap = data.reduce((acc: Record<string, number>, plc: Plc) => {
-                acc[plc.uuid] = plc.price;
+                acc[plc.uuid] = Number(plc.price);
                 return acc;
             }, {});
             if (onPlcPricesChange) {
@@ -60,7 +61,7 @@ export default function PlcCheckboxes({ projectUuid, currencyCode, selectedUuids
                             onChange={(e) => handleChange(plc.uuid, e.target.checked)}
                         />
                     }
-                    label={`${plc.name} - ${currencyCode} ${plc.price.toLocaleString()}`}
+                    label={`${plc.name} - ${displayAmount(currencyCode, plc.price)}`}
                 />
             ))}
         </Box>

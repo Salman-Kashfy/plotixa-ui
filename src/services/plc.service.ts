@@ -15,7 +15,7 @@ function isPlc(value: unknown): value is Plc {
     if (!value || typeof value !== 'object') return false;
     const item = value as Record<string, unknown>;
     return typeof item.uuid === 'string' && typeof item.name === 'string'
-        && typeof item.price === 'number' && Number.isSafeInteger(item.price) && item.price >= 0;
+        && typeof item.price === 'string';
 }
 
 export async function GetPlcs(projectUuid: string): Promise<Plc[]> {
