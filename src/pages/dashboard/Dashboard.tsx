@@ -15,6 +15,7 @@ import {DashboardStats} from "../../services/dashboard.service";
 import DashboardStat from './DashboardStat'
 import OverdueBookingsModal from './OverdueBookingsModal'
 import { PLOT_STATUS, ROUTES } from '../../utils/constants';
+import { BookingStatus } from '../../services/booking.service';
 
 function Dashboard() {
     const navigate = useNavigate();
@@ -135,7 +136,7 @@ function Dashboard() {
                         icon={<VerifiedIcon sx={{ color: '#fff' }} />}
                         iconBg="primary.main"
                         loading={statsLoader}
-                        onClick={() => setOverdueModalOpen(true)}
+                        onClick={() => navigate(`${ROUTES.BOOKING.LIST}?status=${BookingStatus.POSSESSION_READY}`)}
                     />
                 </Grid>
             </Grid>

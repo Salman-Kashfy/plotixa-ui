@@ -133,6 +133,12 @@ function PlcProject({ projectUuid }: { projectUuid: string }) {
         }
     };
 
+     const columns = [
+        { id: 'name', label: 'Name', minWidth: 120, align: 'left' as const },
+        { id: 'price', label: 'Price', minWidth: 160, align: 'left' as const },
+        { id: 'actions', label: 'Actions', minWidth: 130, align: 'center' as const },
+    ];
+
     const displayPrice = (price: number) => 
         `${currencyCode ? `${currencyCode} ` : ''}${price.toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
 
@@ -145,13 +151,25 @@ function PlcProject({ projectUuid }: { projectUuid: string }) {
                         {loadError && <Alert severity="error" action={<Button color="inherit" onClick={() => setRevision((current) => current + 1)}>Retry</Button>}>{loadError}</Alert>}
                         {loading ? <Box sx={{ display: 'flex', justifyContent: 'center', p: 3 }}><CircularProgress /></Box> : !loadError && (
                             <Box sx={{ overflowX: 'auto' }}>
-                                <Table size={isMobile ? 'small' : 'medium'}>
-                                    <TableHead><TableRow><TableCell>Name</TableCell><TableCell align="right">Price</TableCell><TableCell align="center">Actions</TableCell></TableRow></TableHead>
+                                <Table stickyHeader size={isMobile ? 'small' : 'medium'}>
+                                    <TableHead>
+                                        <TableRow>
+                                            {columns.map((col) => (
+                                                <TableCell
+                                                    key={col.id}
+                                                    align={col.align}
+                                                    style={{ minWidth: col.minWidth }}
+                                                >
+                                                    {col.label}
+                                                </TableCell>
+                                            ))}
+                                        </TableRow>
+                                    </TableHead>
                                     <TableBody>
                                         {items.map((item) => (
                                             <TableRow key={item.uuid}>
                                                 <TableCell>{item.name}</TableCell>
-                                                <TableCell align="right">{displayPrice(item.price)}</TableCell>
+                                                <TableCell>{displayPrice(item.price)}</TableCell>
                                                 <TableCell align="center">
                                                     <Box sx={{ display: 'flex', gap: 0.5, justifyContent: 'center', flexWrap: 'wrap' }}>
                                                         <Tooltip title="Edit"><IconButton aria-label={`Edit ${item.name}`} color="warning" size={isMobile ? 'small' : 'medium'} onClick={() => void openEdit(item)}><EditIcon fontSize={isMobile ? 'small' : 'inherit'} /></IconButton></Tooltip>
