@@ -1,5 +1,8 @@
 import { useContext, useEffect, useState } from 'react';
-import { Box, Card, CardContent, Typography, InputAdornment, Alert, IconButton, Tooltip } from '@mui/material';
+import {
+    Box, Button, Card, CardContent, Dialog, DialogActions, DialogContent,
+    DialogTitle, Typography, InputAdornment, Alert, IconButton, Tooltip,
+} from '@mui/material';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import ContentPasteIcon from '@mui/icons-material/ContentPaste';
 import { AdminContext } from '../../hooks/AdminContext';
@@ -32,6 +35,7 @@ function PlotForm({ data = {}, callback, btnLabel, loading, formLoader = false }
     const [plcPrices, setPlcPrices] = useState<Record<string, number>>({});
     const [estimatedPrice, setEstimatedPrice] = useState(0);
     const [copiedToast, setCopiedToast] = useState(false);
+    const [pendingPayload, setPendingPayload] = useState<any | null>(null);
 
     const defaultValues = {
         blockId: '',
@@ -76,6 +80,7 @@ function PlotForm({ data = {}, callback, btnLabel, loading, formLoader = false }
             .then((settings) => {
                 const value = settings.price_per_sq_ft ? Number(settings.price_per_sq_ft) : 0;
                 setPricePerSqFt(value);
+                setSettingsError('');
             })
             .catch(() => {
                 setPricePerSqFt(0);
@@ -99,7 +104,7 @@ function PlotForm({ data = {}, callback, btnLabel, loading, formLoader = false }
     };
 
     const handlePasteEstimatedPrice = () => {
-        setValue('price', String(estimatedPrice));
+        setValue('price', String(estimatedPrice), { shouldValidate: true, shouldDirty: true });
     };
 
     const onSubmit = (formData: any) => {
@@ -109,17 +114,32 @@ function PlotForm({ data = {}, callback, btnLabel, loading, formLoader = false }
             categoryUuid: formData.categoryId,
             plotNo: Number(formData.plotNo),
             price: Number(formData.price),
-            firstHalfPerc: Number(formData.firstHalfPerc),
+            firstHalfPerc: Number(formData.firstHalfPerc) || null,
             area: Number(formData.area),
             ...(selectedPlcUuids.length > 0 ? { plcUuids: selectedPlcUuids } : {}),
         };
+
+        if (_data.price !== estimatedPrice) {
+            setPendingPayload(_data);
+            return;
+        }
+
         callback(_data);
     };
+
+    const handleConfirmProceed = () => {
+        if (!pendingPayload) return;
+        const payload = pendingPayload;
+        setPendingPayload(null);
+        callback(payload);
+    };
+
+    const isBusy = loading || formLoader;
 
     return (
         <form onSubmit={handleSubmit(onSubmit)}>
             <Card>
-                <ProgressBar formLoader={loading || formLoader}>{null}</ProgressBar>
+                <ProgressBar formLoader={isBusy}>{null}</ProgressBar>
                 <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
                     <Typography variant="h6" sx={{ mb: { xs: 2, sm: 3 } }}>Plot Details</Typography>
                     {settingsError && <Alert severity="warning" sx={{ mb: 2 }}>{settingsError}</Alert>}
@@ -267,6 +287,30 @@ function PlotForm({ data = {}, callback, btnLabel, loading, formLoader = false }
                     {btnLabel}
                 </LoadingButton>
             </Box>
+
+            <Dialog
+                open={Boolean(pendingPayload)}
+                onClose={() => !isBusy && setPendingPayload(null)}
+                maxWidth="xs"
+                fullWidth
+            >
+                <DialogTitle>Price Mismatch</DialogTitle>
+                <DialogContent>
+                    <Typography variant="body2">
+                        The entered price ({currencyCode ? `${currencyCode} ` : ''}{Number(pendingPayload?.price ?? 0).toLocaleString()})
+                        {' '}is different from the estimated price ({currencyCode ? `${currencyCode} ` : ''}{estimatedPrice.toLocaleString()}).
+                        {' '}Do you want to proceed?
+                    </Typography>
+                </DialogContent>
+                <DialogActions>
+                    <Button onClick={() => setPendingPayload(null)} disabled={isBusy}>
+                        Cancel
+                    </Button>
+                    <Button variant="contained" onClick={handleConfirmProceed} disabled={isBusy}>
+                        Proceed
+                    </Button>
+                </DialogActions>
+            </Dialog>
         </form>
     );
 }

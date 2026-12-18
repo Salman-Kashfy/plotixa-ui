@@ -1,6 +1,7 @@
 import { useContext, useEffect, useState } from 'react';
 import {
-    Box, Card, CardContent, InputAdornment, Typography, IconButton, Tooltip,
+    Box, Button, Card, CardContent, Dialog, DialogActions, DialogContent,
+    DialogTitle, IconButton, InputAdornment, Tooltip, Typography,
 } from '@mui/material';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import ContentPasteIcon from '@mui/icons-material/ContentPaste';
@@ -45,6 +46,7 @@ function CreatePlotForm({ callback, btnLabel, loading }: Props) {
     const [plcPrices, setPlcPrices] = useState<Record<string, number>>({});
     const [estimatedPrice, setEstimatedPrice] = useState(0);
     const [copiedToast, setCopiedToast] = useState(false);
+    const [pendingPayload, setPendingPayload] = useState<CreatePlotPayload | null>(null);
 
     const { control, handleSubmit, getValues, watch, setValue } = useForm<FormValues>({
         mode: 'onChange',
@@ -95,7 +97,7 @@ function CreatePlotForm({ callback, btnLabel, loading }: Props) {
 
     const onSubmit = (formData: FormValues) => {
         const endPlotNo = formData.endPlotNo ? Number(formData.endPlotNo) : undefined;
-        callback({
+        const payload: CreatePlotPayload = {
             projectUuid: adminContext.projectUuid,
             blockUuid: formData.blockId,
             categoryUuid: formData.categoryId,
@@ -104,7 +106,21 @@ function CreatePlotForm({ callback, btnLabel, loading }: Props) {
             price: Number(formData.price),
             area: Number(formData.area),
             ...(selectedPlcUuids.length > 0 ? { plcUuids: selectedPlcUuids } : {}),
-        });
+        };
+
+        if (payload.price !== estimatedPrice) {
+            setPendingPayload(payload);
+            return;
+        }
+
+        callback(payload);
+    };
+
+    const handleConfirmProceed = () => {
+        if (!pendingPayload) return;
+        const payload = pendingPayload;
+        setPendingPayload(null);
+        callback(payload);
     };
 
     return (
@@ -284,6 +300,30 @@ function CreatePlotForm({ callback, btnLabel, loading }: Props) {
                     {btnLabel}
                 </LoadingButton>
             </Box>
+
+            <Dialog
+                open={Boolean(pendingPayload)}
+                onClose={() => !loading && setPendingPayload(null)}
+                maxWidth="xs"
+                fullWidth
+            >
+                <DialogTitle>Price Mismatch</DialogTitle>
+                <DialogContent>
+                    <Typography variant="body2">
+                        The entered price ({currencyCode ? `${currencyCode} ` : ''}{pendingPayload?.price.toLocaleString()})
+                        {' '}is different from the estimated price ({currencyCode ? `${currencyCode} ` : ''}{estimatedPrice.toLocaleString()}).
+                        {' '}Do you want to proceed?
+                    </Typography>
+                </DialogContent>
+                <DialogActions>
+                    <Button onClick={() => setPendingPayload(null)} disabled={loading}>
+                        Cancel
+                    </Button>
+                    <Button variant="contained" onClick={handleConfirmProceed} disabled={loading}>
+                        Proceed
+                    </Button>
+                </DialogActions>
+            </Dialog>
         </form>
     );
 }
