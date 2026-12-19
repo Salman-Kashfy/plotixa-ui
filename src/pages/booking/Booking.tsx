@@ -96,7 +96,11 @@ function Booking() {
                 status: (
                     <Chip
                         label={BookingStatusLabel[e.status as BookingStatus]}
-                        color={e.status === 'active' ? 'success' : e.status === 'completed' ? 'primary' : 'default'}
+                        color={e.status === BookingStatus.ACTIVE
+                                        ? 'success'
+                                        : e.status === BookingStatus.COMPLETED || e.status === BookingStatus.POSSESSION_READY
+                                            ? 'primary'
+                                            : 'default'}
                         size="small"
                     />
                 ),
