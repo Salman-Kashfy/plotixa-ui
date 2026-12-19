@@ -196,8 +196,8 @@ function CustomerTokens({ customer }: { customer: Customer }) {
     };
 
     const tokenColumns = [
+        { id: 'invoiceNumber', label: 'Token No.', minWidth: 100 },
         { id: 'plot', label: 'Plot', minWidth: 120 },
-        { id: 'tokenNo', label: 'Token No.', minWidth: 100 },
         { id: 'category', label: 'Category', minWidth: 120 },
         { id: 'amount', label: 'Amount', minWidth: 120 },
         { id: 'status', label: 'Status', minWidth: 110 },
@@ -207,7 +207,7 @@ function CustomerTokens({ customer }: { customer: Customer }) {
 
     const tokenRows: Array<Record<string, any> & { id: string }> = tokens.map((token) => ({
         id: token.uuid || token.id,
-        tokenNo: token.tokenNo ?? '—',
+        invoiceNumber: token.invoiceNumber ?? '—',
         plot: token.plotName || (token.plot?.block?.name
             ? `${token.plot.block.name} - ${token.plot.plotNo}`
             : `Plot ${token.plot?.plotNo || '—'}`),
@@ -992,6 +992,7 @@ function CustomerPayments({ customer }: { customer: Customer }) {
     };
 
     const columns = [
+        { id: 'invoiceNumber', label: 'Invoice No.', minWidth: 100 },
         { id: 'type', label: 'Type', minWidth: 110 },
         { id: 'plot', label: 'Plot', minWidth: 120 },
         { id: 'amount', label: 'Amount', minWidth: 120 },
@@ -1002,6 +1003,7 @@ function CustomerPayments({ customer }: { customer: Customer }) {
 
     const rows = payments.map((payment) => ({
         id: payment.uuid,
+        invoiceNumber: payment.invoiceNumber,
         type: PaymentTypeLabel[payment.type],
         paymentMethod: PaymentMethodLabel[payment.paymentMethod],
         plot: `Plot ${payment.plot?.plotNo || '—'}`,

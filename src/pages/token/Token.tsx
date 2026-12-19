@@ -45,7 +45,7 @@ function Token() {
     const [status, setStatus] = useState<TokenStatus | ''>(TOKEN_STATUS.ACTIVE);
 
     const columns = [
-        { id: 'tokenNo',   label: 'Token No.',  minWidth: 100 },
+        { id: 'invoiceNumber',   label: 'Token No.',  minWidth: 100 },
         { id: 'customer',  label: 'Customer',  minWidth: 160 },
         { id: 'plot',      label: 'Plot',       minWidth: 120 },
         { id: 'category',  label: 'Category',   minWidth: 120 },
@@ -72,7 +72,7 @@ function Token() {
             setRows(list.map((e: any) => ({
                 id: e.uuid || e.id,
                 customer: `${e.customer?.firstName || ''} ${e.customer?.lastName || ''}`.trim() || '—',
-                tokenNo: e.tokenNo ?? '—',
+                invoiceNumber: e.invoiceNumber ?? '—',
                 plot: e.plotName || (e.plot?.block?.name
                     ? `${e.plot.block.name} - ${e.plot.plotNo}`
                     : `Plot ${e.plot?.plotNo || '—'}`),
