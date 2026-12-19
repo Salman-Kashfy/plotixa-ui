@@ -26,7 +26,7 @@ import {
 type Props = {
     data?: any;
     tokenLocked?: boolean;
-    callback: (data: any) => void;
+    callback: (data: any, customerUuid: string|null) => void;
     btnLabel: string;
     loading: boolean;
     formLoader?: boolean;
@@ -107,7 +107,7 @@ function BookingForm({
         chequeNo: '',
     };
 
-    const { control, handleSubmit, reset, setValue, watch } = useForm({
+    const { control, handleSubmit, reset, setValue } = useForm({
         mode: 'onChange',
         defaultValues: Object.keys(data).length === 0 ? defaultValues : {
             plotId: data.plot?.uuid || data.plot?.id || '',
@@ -364,7 +364,7 @@ function BookingForm({
                 setSubmitError(response.message || 'Failed to create booking.');
                 return;
             }
-            callback(response);
+            callback(response,data.customer?.uuid);
         } catch {
             setSubmitError('Failed to create booking. Please try again.');
         } finally {

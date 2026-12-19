@@ -345,6 +345,7 @@ export const ROUTES = {
         LIST: '/bookings',
         CREATE: '/booking/create',
         EDIT: ((id = null) => '/booking/' + (id || ':id') + '/edit'),
+        VIEW: ((uuid: string | null = null, customerUuid: string | null = null) => '/customer/' + (customerUuid || ':customerUuid')+ '?tab=bookings&bookingUuid=' + (uuid || ':uuid')),
     },
     GYM_QR_SESSION: {
         LIST: '/attendance',

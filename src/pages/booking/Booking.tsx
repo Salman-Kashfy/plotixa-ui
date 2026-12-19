@@ -109,7 +109,7 @@ function Booking() {
                         {e.customer?.uuid ? (
                             <IconButton
                                 component={NavLink}
-                                to={`${ROUTES.CUSTOMER.VIEW(e.customer.uuid)}?tab=bookings&bookingUuid=${encodeURIComponent(e.uuid)}`}
+                                to={`${ROUTES.BOOKING.VIEW(e.uuid, e.customer.uuid)}`}
                                 color="primary"
                                 size="small"
                                 aria-label="View customer booking"

@@ -35,7 +35,6 @@ function EditBookingPage() {
                 toastContext.setToastSeverity('success');
                 toastContext.setToastMessage(res.message || 'Booking updated successfully.');
                 toastContext.setToast(true);
-                navigate(ROUTES.BOOKING.LIST);
             } else {
                 toastContext.setToastSeverity('error');
                 toastContext.setToastMessage(res.message || 'Something went wrong.');

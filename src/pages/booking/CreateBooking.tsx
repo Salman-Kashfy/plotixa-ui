@@ -61,7 +61,7 @@ function CreateBookingPage() {
             .finally(() => setFormLoader(false));
     }, [adminContext.projectUuid, tokenUuid]);
 
-    const handleSubmit = (data: any) => {
+    const handleSubmit = (data: any, customerUuid: string|null) => {
         if (!data?.data.uuid) {
             toastContext.setToastSeverity('error');
             toastContext.setToastMessage('A token is required to create a booking.');
@@ -72,7 +72,9 @@ function CreateBookingPage() {
         toastContext.setToastSeverity('success');
         toastContext.setToastMessage('Booking created successfully.');
         toastContext.setToast(true);
-        navigate(ROUTES.BOOKING.LIST);
+        if(customerUuid){
+            navigate(ROUTES.BOOKING.VIEW(data?.data?.uuid, customerUuid));
+        }
     };
 
     return (
