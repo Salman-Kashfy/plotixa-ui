@@ -1118,11 +1118,13 @@ function CustomerPayments({ customer }: { customer: Customer }) {
                                 value={dateRange}
                                 onChange={handleDateRangeChange}
                                 format="MMM DD, YYYY"
-                                label="Payment Date Range"
+                                
+                                label="Date Range"
                                 slotProps={{
                                     textField: {
                                         fullWidth: true,
                                         size: 'small',
+                                        variant: 'standard',
                                     },
                                     shortcuts: {
                                         items: [
