@@ -27,6 +27,7 @@ import LightModeOutlinedIcon from '@mui/icons-material/LightModeOutlined';
 import DarkModeIcon from '@mui/icons-material/DarkMode';
 import { constants, ROUTES } from '../utils/constants';
 import { DRAWER_WIDTH } from './Sidebar';
+import { GlobalSearch } from './GlobalSearch';
 
 interface AppBarProps {
     open?: boolean;
@@ -124,6 +125,9 @@ function Header({
                 )}
                 <Box sx={{ flexGrow: 1 }} />
                 <Box sx={{ flexGrow: 0, ml: 'auto', display: 'flex', alignItems: 'center' }}>
+                    <Box >
+                        <GlobalSearch />
+                    </Box>
                     <Tooltip title="Toggle theme">
                         <IconButton onClick={handleThemeChange} aria-label="change-mode">
                             {isDarkMode ? <LightModeOutlinedIcon color="warning" /> : <DarkModeIcon color="primary" />}
