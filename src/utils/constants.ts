@@ -349,7 +349,7 @@ export const ROUTES = {
         VIEW: ((uuid: string | null = null, customerUuid: string | null = null) => '/customer/' + (customerUuid || ':customerUuid')+ '?tab=bookings&bookingUuid=' + (uuid || ':uuid')),
     },
     PAYMENT: {
-        VIEW: ((uuid: string | null = null, customerUuid: string | null = null) => '/customer/' + (customerUuid || ':customerUuid')+ '?tab=payments&paymentUuid=' + (uuid || ':uuid')),
+        VIEW: ((invoiceNo: string | null = null, customerUuid: string | null = null) => '/customer/' + (customerUuid || ':customerUuid')+ '?tab=payments&invoiceNo=' + (invoiceNo || ':invoiceNo')),
     },
     GYM_QR_SESSION: {
         LIST: '/attendance',

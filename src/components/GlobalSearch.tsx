@@ -122,6 +122,7 @@ export function GlobalSearch() {
   const [selectedValue, setSelectedValue] = useState<SearchOption | null>(null);
   const [options, setOptions] = useState<SearchOption[]>([]);
   const [loading, setLoading] = useState(false);
+  const [hasSearched, setHasSearched] = useState(false);
   const [open, setOpen] = useState(false);
 
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -137,6 +138,7 @@ export function GlobalSearch() {
     setSelectedValue(null);
     setOptions([]);
     setLoading(false);
+    setHasSearched(false);
     setOpen(false);
     inputRef.current?.blur();
   };
@@ -151,7 +153,7 @@ export function GlobalSearch() {
 
     resetSearchState();
     if (option.customerUuid) {
-      navigate(ROUTES.PAYMENT.VIEW(option.uuid, option.customerUuid));
+      navigate(ROUTES.PAYMENT.VIEW(option.label.replace(/\D+/g, ''), option.customerUuid));
     }
   };
 
@@ -163,9 +165,12 @@ export function GlobalSearch() {
       activeControllerRef.current = null;
       setOptions([]);
       setLoading(false);
+      setHasSearched(false);
       setOpen(false);
       return;
     }
+
+    setHasSearched(false);
 
     const debounceTimer = window.setTimeout(() => {
       activeControllerRef.current?.abort();
@@ -181,13 +186,15 @@ export function GlobalSearch() {
         .then((results) => {
           if (currentRequestId !== requestIdRef.current || controller.signal.aborted) return;
           setOptions(results);
-          setOpen(results.length > 0);
+          setHasSearched(true);
+          setOpen(true);
         })
         .catch((err: unknown) => {
           if (err instanceof DOMException && err.name === 'AbortError') return;
           if (currentRequestId !== requestIdRef.current) return;
           setOptions([]);
-          setOpen(false);
+          setHasSearched(true);
+          setOpen(true);
         })
         .finally(() => {
           if (currentRequestId === requestIdRef.current && !controller.signal.aborted) {
@@ -211,7 +218,7 @@ export function GlobalSearch() {
     <Autocomplete<SearchOption, false, false, false>
       open={open}
       onOpen={() => {
-        if (options.length > 0) setOpen(true);
+        if (options.length > 0 || hasSearched || loading) setOpen(true);
       }}
       onClose={() => setOpen(false)}
       value={selectedValue}
@@ -237,6 +244,7 @@ export function GlobalSearch() {
         if (reason === 'clear') {
           setSelectedValue(null);
           setOptions([]);
+          setHasSearched(false);
           setOpen(false);
         }
       }}

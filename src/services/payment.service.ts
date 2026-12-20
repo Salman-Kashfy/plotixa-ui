@@ -47,7 +47,7 @@ export const PaymentMethodLabel: Record<PaymentMethod, string> = {
 export type Payment = {
     uuid: string;
     type: PaymentType;
-    invoiceNo: number;
+    invoiceNumber: number;
     status: string;
     amount: string;
     paymentMethod: PaymentMethod;

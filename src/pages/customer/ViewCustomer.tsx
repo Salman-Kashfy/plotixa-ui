@@ -4,7 +4,7 @@ import {
     CardContent, Chip, CircularProgress, Divider, IconButton, Stack, Tab, Tabs,
     Table, TableBody, TableCell, TableContainer, TableHead, TablePagination, TableRow, Typography,
     Dialog, DialogActions, DialogContent, DialogTitle,
-    useMediaQuery, useTheme, Tooltip, Collapse
+    useMediaQuery, useTheme, Tooltip, Collapse, TextField
 } from '@mui/material';
 import PossessionPaymentDialog, { type PossessionPaymentFormData } from '../../components/PossessionPaymentDialog';
 import Grid from '@mui/material/Grid2';
@@ -903,6 +903,10 @@ const DetailItem = ({ label, value }: { label: string; value: React.ReactNode })
     </Box>
 );
 
+function sanitizeInvoiceNo(value: string): string {
+    return value.replace(/\D+/g, '');
+}
+
 function CustomerPayments({ customer }: { customer: Customer }) {
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('md'));
@@ -911,8 +915,14 @@ function CustomerPayments({ customer }: { customer: Customer }) {
     const currencyCode = adminContext.projects?.find(
         (project: any) => project.uuid === projectUuid,
     )?.currencyCode || '';
+
+    const [searchParams] = useSearchParams();
+    const initialInvoiceNo = sanitizeInvoiceNo(searchParams.get('invoiceNo') || '');
+
     const [page, setPage] = useState(0);
     const [dateRange, setDateRange] = useState<DateRange<Dayjs>>([null, null]);
+    const [invoiceNo, setInvoiceNo] = useState<string>(initialInvoiceNo);
+    const [debouncedInvoiceNo, setDebouncedInvoiceNo] = useState<string>(initialInvoiceNo);
     const [payments, setPayments] = useState<Payment[]>([]);
     const [total, setTotal] = useState(0);
     const [loading, setLoading] = useState(true);
@@ -923,14 +933,43 @@ function CustomerPayments({ customer }: { customer: Customer }) {
     const [detailData, setDetailData] = useState<Payment | null>(null);
     const detailCacheRef = useRef(new Map<string, Payment>());
     const expandedIdRef = useRef<string | null>(null);
+    const didInitInvoiceSyncRef = useRef(false);
+
+    useEffect(() => {
+        const paramInvoiceNo = sanitizeInvoiceNo(searchParams.get('invoiceNo') || '');
+        if (!didInitInvoiceSyncRef.current) {
+            didInitInvoiceSyncRef.current = true;
+            setInvoiceNo(paramInvoiceNo);
+            setDebouncedInvoiceNo(paramInvoiceNo);
+            return;
+        }
+        if (paramInvoiceNo) {
+            setInvoiceNo(paramInvoiceNo);
+            setDebouncedInvoiceNo(paramInvoiceNo);
+            setPage(0);
+        }
+    }, [searchParams]);
+
+    useEffect(() => {
+        const timer = window.setTimeout(() => {
+            setDebouncedInvoiceNo(invoiceNo);
+        }, 300);
+        return () => window.clearTimeout(timer);
+    }, [invoiceNo]);
 
     useEffect(() => {
         let active = true;
-        const filters: { customerUuid: string; startDate?: string; endDate?: string } = {
+        const filters: {
+            customerUuid: string;
+            startDate?: string;
+            endDate?: string;
+            invoiceNo?: number;
+        } = {
             customerUuid: customer.uuid,
         };
         if (dateRange[0]) filters.startDate = dateRange[0].format('YYYY-MM-DD');
         if (dateRange[1]) filters.endDate = dateRange[1].format('YYYY-MM-DD');
+        if (debouncedInvoiceNo) filters.invoiceNo = Number(debouncedInvoiceNo);
 
         setLoading(true);
         setError('');
@@ -951,10 +990,16 @@ function CustomerPayments({ customer }: { customer: Customer }) {
             });
 
         return () => { active = false; };
-    }, [customer.uuid, dateRange, page, projectUuid]);
+    }, [customer.uuid, dateRange, debouncedInvoiceNo, page, projectUuid]);
 
     const handleDateRangeChange = (values: DateRange<Dayjs>) => {
         setDateRange(values);
+        setPage(0);
+    };
+
+    const handleInvoiceNoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const digitsOnly = sanitizeInvoiceNo(event.target.value);
+        setInvoiceNo(digitsOnly);
         setPage(0);
     };
 
@@ -1118,7 +1163,6 @@ function CustomerPayments({ customer }: { customer: Customer }) {
                                 value={dateRange}
                                 onChange={handleDateRangeChange}
                                 format="MMM DD, YYYY"
-                                
                                 label="Date Range"
                                 slotProps={{
                                     textField: {
@@ -1137,6 +1181,23 @@ function CustomerPayments({ customer }: { customer: Customer }) {
                                 }}
                             />
                         </LocalizationProvider>
+                    </Grid>
+                    <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+                        <TextField
+                            type="text"
+                            label="Invoice No."
+                            variant="standard"
+                            size="small"
+                            fullWidth
+                            value={invoiceNo}
+                            onChange={handleInvoiceNoChange}
+                            slotProps={{
+                                htmlInput: {
+                                    inputMode: 'numeric',
+                                    pattern: '[0-9]*',
+                                },
+                            }}
+                        />
                     </Grid>
                 </Grid>
                 {error ? <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert> : null}
