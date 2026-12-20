@@ -916,7 +916,7 @@ function CustomerPayments({ customer }: { customer: Customer }) {
         (project: any) => project.uuid === projectUuid,
     )?.currencyCode || '';
 
-    const [searchParams] = useSearchParams();
+    const [searchParams, setSearchParams] = useSearchParams();
     const initialInvoiceNo = sanitizeInvoiceNo(searchParams.get('invoiceNo') || '');
 
     const [page, setPage] = useState(0);
@@ -933,22 +933,19 @@ function CustomerPayments({ customer }: { customer: Customer }) {
     const [detailData, setDetailData] = useState<Payment | null>(null);
     const detailCacheRef = useRef(new Map<string, Payment>());
     const expandedIdRef = useRef<string | null>(null);
-    const didInitInvoiceSyncRef = useRef(false);
 
     useEffect(() => {
         const paramInvoiceNo = sanitizeInvoiceNo(searchParams.get('invoiceNo') || '');
-        if (!didInitInvoiceSyncRef.current) {
-            didInitInvoiceSyncRef.current = true;
-            setInvoiceNo(paramInvoiceNo);
-            setDebouncedInvoiceNo(paramInvoiceNo);
-            return;
-        }
-        if (paramInvoiceNo) {
-            setInvoiceNo(paramInvoiceNo);
-            setDebouncedInvoiceNo(paramInvoiceNo);
-            setPage(0);
-        }
-    }, [searchParams]);
+        if (!paramInvoiceNo) return;
+
+        setInvoiceNo(paramInvoiceNo);
+        setDebouncedInvoiceNo(paramInvoiceNo);
+        setPage(0);
+
+        const nextParams = new URLSearchParams(searchParams);
+        nextParams.delete('invoiceNo');
+        setSearchParams(nextParams, { replace: true });
+    }, [searchParams, setSearchParams]);
 
     useEffect(() => {
         const timer = window.setTimeout(() => {
