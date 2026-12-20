@@ -115,8 +115,17 @@ export type PayInstallmentPayload = {
     chequeNo?: string;
     isFirstHalf?: boolean;
 };
-
 export const PayInstallment = async (data: PayInstallmentPayload) => {
     const response: any = await POST(`${apiUrl.installments}/pay`, data);
     return response || { status: false, message: 'Unable to process payment.' };
+};
+
+export type SearchInvoicePayload = {
+    projectUuid: string;
+    search: string;
+};
+
+export const SearchInvoice = async (data: SearchInvoicePayload) => {
+    const response: any = await GET(`${apiUrl.search}`, data);
+    return response || { status: false, message: 'Unable to fetch invoice.' };
 };

@@ -218,6 +218,7 @@ export const apiUrl = {
     bookings: '/bookings',
     installments: '/installments',
     payments: '/payments',
+    search: '/payments/search',
 }
 
 export const ROUTES = {
@@ -346,6 +347,9 @@ export const ROUTES = {
         CREATE: '/booking/create',
         EDIT: ((id = null) => '/booking/' + (id || ':id') + '/edit'),
         VIEW: ((uuid: string | null = null, customerUuid: string | null = null) => '/customer/' + (customerUuid || ':customerUuid')+ '?tab=bookings&bookingUuid=' + (uuid || ':uuid')),
+    },
+    PAYMENT: {
+        VIEW: ((uuid: string | null = null, customerUuid: string | null = null) => '/customer/' + (customerUuid || ':customerUuid')+ '?tab=payments&paymentUuid=' + (uuid || ':uuid')),
     },
     GYM_QR_SESSION: {
         LIST: '/attendance',
