@@ -1119,9 +1119,6 @@ function CustomerPayments({ customer }: { customer: Customer }) {
                     <Grid size={{ xs: 6, md: 3 }}>
                         <DetailItem label="Type" value={PaymentTypeLabel[payment.type]} />
                     </Grid>
-                    <Grid size={{ xs: 6, md: 3 }}>
-                        <DetailItem label="Payment Method" value={PaymentMethodLabel[payment.paymentMethod]} />
-                    </Grid>
                     {payment.paymentMethod === PaymentMethod.online ? (
                         <Grid size={{ xs: 6, md: 3 }}>
                             <DetailItem label="Transaction No" value={payment.transactionNo} />
@@ -1130,6 +1127,11 @@ function CustomerPayments({ customer }: { customer: Customer }) {
                     {payment.paymentMethod === PaymentMethod.cheque ? (
                         <Grid size={{ xs: 6, md: 3 }}>
                             <DetailItem label="Cheque No" value={payment.chequeNo} />
+                        </Grid>
+                    ) : null}
+                    {payment.installmentNumber ? (
+                        <Grid size={{ xs: 6, md: 3 }}>
+                            <DetailItem label="Monthly Installment" value={payment.installmentNumber} />
                         </Grid>
                     ) : null}
                     <Grid size={{ xs: 6, md: 3 }}>

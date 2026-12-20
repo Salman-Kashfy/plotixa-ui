@@ -55,6 +55,7 @@ export type Payment = {
     transactionNo?: string | null;
     chequeNo?: string | null;
     customerId?: number;
+    installmentNumber?: number;
     createdAt: string;
     updatedAt: string;
     plot?: {
