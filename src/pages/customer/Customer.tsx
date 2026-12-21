@@ -21,6 +21,7 @@ import PageTitle from '../../components/PageTitle';
 import TableSpinner from '../../components/TableSpinner';
 import NoRowsFound from '../../components/NoRowsFound';
 import ListingCard from '../../components/ListingCard';
+import { SelectClearIcon } from '../../components/SelectClearIcon';
 
 function Customer() {
     const theme = useTheme();
@@ -167,14 +168,37 @@ function Customer() {
                 <CardContent sx={{ p: 3 }}>
                     <Grid container spacing={2}>
                         <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-                            <TextField
+                           <TextField
                                 label="Search by phone"
                                 value={phoneFilter}
                                 onChange={handlePhoneChange}
                                 variant="standard"
                                 type="text"
-                                inputProps={{ inputMode: 'numeric', pattern: '[0-9]*' }}
                                 fullWidth
+                                inputProps={{ inputMode: 'numeric', pattern: '[0-9]*' }}
+                                sx={{
+                                    '.clear-select-btn': {
+                                        opacity: 1,
+                                    },
+                                    '& .MuiInputAdornment-positionEnd': {
+                                        right: 0,
+                                    },
+                                }}
+                                slotProps={{
+                                    input: {
+                                        endAdornment: (
+                                            <SelectClearIcon
+                                                visible={Boolean(phoneFilter)}
+                                                ariaLabel="Clear phone search"
+                                                onClear={() =>
+                                                    handlePhoneChange({
+                                                        target: { value: '' },
+                                                    } as React.ChangeEvent<HTMLInputElement>)
+                                                }
+                                            />
+                                        ),
+                                    },
+                                }}
                             />
                         </Grid>
                     </Grid>
