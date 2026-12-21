@@ -40,6 +40,7 @@ import { hasPermission } from '../../utils/permissions';
 import TokenForm from '../token/TokenForm';
 import { PERMISSIONS, ROUTES, TOKEN_STATUS, TOKEN_STATUS_COLOR, INSTALLMENT_TYPE } from '../../utils/constants';
 import { displayAmount } from '../../utils/format';
+import { SelectClearIcon } from '../../components/SelectClearIcon';
 
 type TabPanelProps = {
     active: boolean;
@@ -1190,10 +1191,28 @@ function CustomerPayments({ customer }: { customer: Customer }) {
                             fullWidth
                             value={invoiceNo}
                             onChange={handleInvoiceNoChange}
+                            sx={{
+                                '& .MuiInputAdornment-positionEnd': {
+                                    right: 0,
+                                },
+                            }}
                             slotProps={{
                                 htmlInput: {
                                     inputMode: 'numeric',
                                     pattern: '[0-9]*',
+                                },
+                                input: {
+                                    endAdornment: (
+                                        <SelectClearIcon
+                                            visible={Boolean(invoiceNo)}
+                                            ariaLabel="Clear invoice number search"
+                                            onClear={() =>
+                                                handleInvoiceNoChange({
+                                                    target: { value: '' },
+                                                } as React.ChangeEvent<HTMLInputElement>)
+                                            }
+                                        />
+                                    ),
                                 },
                             }}
                         />

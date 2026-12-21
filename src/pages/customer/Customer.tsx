@@ -177,9 +177,6 @@ function Customer() {
                                 fullWidth
                                 inputProps={{ inputMode: 'numeric', pattern: '[0-9]*' }}
                                 sx={{
-                                    '.clear-select-btn': {
-                                        opacity: 1,
-                                    },
                                     '& .MuiInputAdornment-positionEnd': {
                                         right: 0,
                                     },

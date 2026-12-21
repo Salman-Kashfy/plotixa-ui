@@ -19,6 +19,7 @@ import PageTitle from '../../components/PageTitle';
 import TableSpinner from '../../components/TableSpinner';
 import NoRowsFound from '../../components/NoRowsFound';
 import ListingCard from '../../components/ListingCard';
+import {SelectClearIcon} from '../../components/SelectClearIcon';
 
 function Booking() {
     const theme = useTheme();
@@ -155,7 +156,15 @@ function Booking() {
                         <Grid size={{ xs: 12, sm: 6, md: 3 }}>
                             <FormControl variant="standard" fullWidth>
                                 <InputLabel>Status</InputLabel>
-                                <Select value={status} onChange={(e) => handleStatusChange(e.target.value)} label="Status">
+                                <Select value={status} onChange={(e) => handleStatusChange(e.target.value)} label="Status"
+                                    sx={{ pr: status ? 3 : 0 }}
+                                    endAdornment={
+                                        <SelectClearIcon
+                                            visible={Boolean(status)}
+                                            ariaLabel="Clear status filter"
+                                            onClear={() => handleStatusChange('')}
+                                        />
+                                    }>
                                     <MenuItem value="">All</MenuItem>
                                     {Object.values(BookingStatus).map((s) => (
                                         <MenuItem key={s} value={s}>{BookingStatusLabel[s]}</MenuItem>

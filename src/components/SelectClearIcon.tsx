@@ -44,7 +44,6 @@ export function SelectClearIcon({
                 onMouseDown={handleMouseDown}
                 onClick={handleClick}
                 sx={{
-                    opacity: 0,
                     transition: 'opacity 150ms ease',
                     p: 0.25,
                 }}
