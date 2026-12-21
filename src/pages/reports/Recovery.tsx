@@ -605,7 +605,7 @@ export function RecoveryReport({
                         <Grid size={{ xs: 12, sm: 6, md: 4 }}
                             sx={{
                                 display: 'flex',
-                                justifyContent: { xs: 'flex-start', sm: 'flex-end' },
+                                justifyContent: 'flex-end',
                             }}
                         >
                             <Button
