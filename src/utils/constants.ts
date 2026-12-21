@@ -220,6 +220,7 @@ export const apiUrl = {
     payments: '/payments',
     search: '/payments/search',
     recovery: '/reports/recovery',
+    collection: '/reports/collection',
 }
 
 export const ROUTES = {
@@ -271,7 +272,8 @@ export const ROUTES = {
     },
     REPORTS: {
         REPORT: '/reports',
-        RECOVERY: '/reports/recovery'
+        RECOVERY: '/reports/recovery',
+        COLLECTION: '/reports/collection'
     },
     PAYMENT: {
         VIEW: ((invoiceNo: string | null = null, customerUuid: string | null = null) => '/customer/' + (customerUuid || ':customerUuid')+ '?tab=payments&invoiceNo=' + (invoiceNo || ':invoiceNo')),

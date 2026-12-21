@@ -14,7 +14,6 @@ import Dashboard from "./pages/dashboard/Dashboard";
 import Signin from "./pages/auth/Signin";
 import ForgotPassword from "./pages/auth/ForgotPassword";
 import Invitation from "./pages/auth/Invitation";
-import GymActivation from "./pages/brand/GymActivation";
 import Expense from "./pages/expense/Expense";
 import CreateExpense from "./pages/expense/CreateExpense";
 import EditExpense from "./pages/expense/EditExpense";
@@ -31,11 +30,12 @@ import Token from "./pages/token/Token";
 import Booking from "./pages/booking/Booking";
 import CreateBookingPage from "./pages/booking/CreateBooking";
 import EditBookingPage from "./pages/booking/EditBooking";
+import Report from './pages/reports/Report';
+import RecoveryReport from './pages/reports/Recovery';
+import CollectionReport from './pages/reports/Collection';
 
 // Supporting Components
 import PermissionDenied from "./components/PermissionDenied";
-import Report from './pages/reports/Report';
-import RecoveryReport from './pages/reports/Recovery';
 
 function App() {
     const storageKey = constants.LOCAL_STORAGE_TOKEN;
@@ -83,6 +83,7 @@ function App() {
                         <Route path={ROUTES.BOOKING.EDIT()} exact={true} element={<DashboardLayoutRoute isAuth={true} component={EditBookingPage} permissionName={PERMISSIONS.BOOKING.UPDATE} />} />
                         <Route path={ROUTES.REPORTS.RECOVERY} exact={true} element={<DashboardLayoutRoute isAuth={true} component={RecoveryReport} permissionName={PERMISSIONS.REPORT.RECOVERY} />} />
                         <Route path={ROUTES.REPORTS.REPORT} exact={true} element={<DashboardLayoutRoute isAuth={true} component={Report} />} />
+                        <Route path={ROUTES.REPORTS.COLLECTION} exact={true} element={<DashboardLayoutRoute isAuth={true} component={CollectionReport} />} />
                     </Routes>
                 </Router>
             </ToastContext.Provider>
