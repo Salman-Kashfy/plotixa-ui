@@ -48,6 +48,7 @@ import { displayAmount } from '../../utils/format';
 import Grid from '@mui/material/Grid2';
 import PageTitle from '../../components/PageTitle';
 import { SelectClearIcon } from '../../components/SelectClearIcon';
+import { ROUTES } from '../../utils/constants';
 
 interface RecoveryItem {
     uuid?: string;
@@ -174,7 +175,7 @@ export default function RecoveryReport({
     const [expandedKey, setExpandedKey] = useState<string | null>(null);
 
     useEffect(() => {
-        breadcrumbContext.setBreadcrumb([{ name: 'Recovery Sheet' }]);
+        breadcrumbContext.setBreadcrumb([{ name: 'Reports', to: ROUTES.REPORTS.REPORT },{ name: 'Recovery Sheet' }]);
     }, []);
 
     useEffect(() => {
