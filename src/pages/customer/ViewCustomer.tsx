@@ -660,9 +660,9 @@ function CustomerBookings({
 
                 const hasFirstHalfPerc = booking.firstHalfPerc != null && booking.firstHalfPerc !== '';
                 const targetPerc = Number(booking.firstHalfPerc);
-                const plotPriceNum = Number(booking.plotPrice);
+                const netAmount = Number(booking.netAmount);
                 const firstHalfAmountNum = Number(booking.firstHalfAmount);
-                const actualPerc = plotPriceNum > 0 ? (firstHalfAmountNum / plotPriceNum) * 100 : 0;
+                const actualPerc = netAmount > 0 ? (firstHalfAmountNum / netAmount) * 100 : 0;
                 const exceedsFirstHalfPerc =
                     hasFirstHalfPerc && Number.isFinite(targetPerc) && actualPerc > targetPerc;
 
@@ -693,7 +693,7 @@ function CustomerBookings({
                                     {booking.tenureMonths || 0} months
                                 </Typography>
                                 <Typography color="primary.main" fontWeight={600}>
-                                    {currencyCode} {Number(booking.plotPrice || 0).toLocaleString()}
+                                    {currencyCode} {Number(booking.netAmount || 0).toLocaleString()}
                                 </Typography>
                                 <Chip
                                     label={BookingStatusLabel[booking.status as BookingStatus]}
@@ -725,7 +725,10 @@ function CustomerBookings({
                                     ['Customer', `${booking.customer?.firstName || ''} ${booking.customer?.lastName || ''}`.trim() || '—'],
                                     ['Due Day of Month', booking.dueDayOfMonth ?? '—'],
                                     ['Plot Price', displayAmount(currencyCode, booking.plotPrice)],
+                                    ['Discount Amount', displayAmount(currencyCode, booking.discountAmount)],
+                                    ['Net Amount', displayAmount(currencyCode, booking.netAmount)],
                                     ...(hasFirstHalfPerc ? [['First Half (%)', firstHalfPercValue]] : []),
+                                    ...(hasFirstHalfPerc ? [['First Half Amount', displayAmount(currencyCode, booking.firstHalfAmount)]] : []),
                                     ['Token Amount', displayAmount(currencyCode, booking.tokenAmount)],
                                     ['Booking Amount', displayAmount(currencyCode, booking.bookingAmount)],
                                     ['Allocation Amount', displayAmount(currencyCode, booking.allocationAmount)],

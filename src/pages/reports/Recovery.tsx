@@ -51,6 +51,7 @@ import {SelectClearIcon} from '../../components/SelectClearIcon';
 export interface RecoveryItem {
     uuid?: string;
     booking: {
+        netAmount: number;
         plotName: string;
         customer: {
             uuid: string;
@@ -224,14 +225,14 @@ export function RecoveryReport({
                     item.uuid ??
                     `${item.booking?.customer?.uuid ?? 'c'}-${item.dueDate ?? idx}`;
 
-                const plotPrice = toNum(item.booking?.plotPrice);
+                const netAmount = toNum(item.booking?.netAmount);
                 const firstHalfAmount = toNum(item.booking?.firstHalfAmount);
                 const targetPerc =
                     item.booking?.firstHalfPerc != null && item.booking.firstHalfPerc !== ''
                         ? toNum(item.booking.firstHalfPerc)
                         : null;
 
-                const actualPerc = plotPrice > 0 ? (firstHalfAmount / plotPrice) * 100 : 0;
+                const actualPerc = netAmount > 0 ? (firstHalfAmount / netAmount) * 100 : 0;
                 const exceedsTarget = targetPerc !== null && actualPerc > targetPerc;
 
                 const amountNum = toNum(item.amount);
@@ -305,7 +306,7 @@ export function RecoveryReport({
                     customerName,
                     customerPhone,
                     firstHalfAmount,
-                    plotPrice,
+                    netAmount,
                     targetPerc,
                     actualPerc,
                     exceedsTarget,
@@ -323,7 +324,7 @@ export function RecoveryReport({
             item,
             customerPhone,
             firstHalfAmount,
-            plotPrice,
+            netAmount,
             targetPerc,
             actualPerc,
             exceedsTarget,
@@ -364,7 +365,7 @@ export function RecoveryReport({
 
                 <Grid container spacing={2}>
                     <Grid size={{ xs: 6, md: 4 }}>
-                        <DetailItem label="Plot Price" value={displayAmount(currencyCode, plotPrice)} />
+                        <DetailItem label="Net Amount" value={displayAmount(currencyCode, netAmount)} />
                     </Grid>
                     <Grid size={{ xs: 6, md: 4 }}>
                         <DetailItem

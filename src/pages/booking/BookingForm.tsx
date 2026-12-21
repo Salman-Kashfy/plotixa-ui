@@ -26,7 +26,7 @@ import {
 type Props = {
     data?: any;
     tokenLocked?: boolean;
-    callback: (data: any, customerUuid: string|null) => void;
+    callback: (data: any, customerUuid: string | null) => void;
     btnLabel: string;
     loading: boolean;
     formLoader?: boolean;
@@ -54,7 +54,7 @@ const POSSESSION_OPTIONS = [
 ];
 
 const getTypeMeta = (type: string) => {
-    const key = String(type || '')
+    const key = String(type || '');
     return INSTALLMENT_TYPE[key] || { label: String(type || 'Monthly'), color: 'default' as TypeColor };
 };
 
@@ -95,6 +95,7 @@ function BookingForm({
         startOfWorkAmount: '',
         onPossessionAmount: '',
         quarterlyAmount: '',
+        discountAmount: '',
         tenure: '',
         dueDayOfMonth: 1,
         payAllocation: false,
@@ -118,6 +119,7 @@ function BookingForm({
             startOfWorkAmount: data.startOfWorkAmount || '',
             onPossessionAmount: data.onPossessionAmount || '',
             quarterlyAmount: data.quarterlyAmount || '',
+            discountAmount: data.discountAmount || '',
             tenure: data.tenure || '',
             dueDayOfMonth: data.dueDayOfMonth || 1,
             payAllocation: data.payAllocation || false,
@@ -215,6 +217,7 @@ function BookingForm({
                 startOfWorkAmount: data.startOfWorkAmount || '',
                 onPossessionAmount: data.onPossessionAmount || '',
                 quarterlyAmount: data.quarterlyAmount || '',
+                discountAmount: data.discountAmount || '',
                 tenure: data.tenure || '',
                 dueDayOfMonth: data.dueDayOfMonth || 1,
                 payAllocation: data.payAllocation || false,
@@ -263,10 +266,12 @@ function BookingForm({
         watched.payStartOfWork,
         watched.payPossession,
         watched.quarterlyAmount,
+        watched.discountAmount,
         watched.tenure,
     ]);
 
-    // ... keep existing imports and helpers unchanged ...
+    const discountAmount = n(watched.discountAmount);
+    const effectivePlotPrice = Math.max(0, plotPrice - discountAmount);
 
     const totalUpfront = n(watched.tokenAmount)
         + n(watched.bookingAmount)
@@ -302,6 +307,7 @@ function BookingForm({
             startOfWorkAmount: n(watched.startOfWorkAmount),
             onPossessionAmount: possessionAfterInstallments ? n(watched.onPossessionAmount) : 0,
             quarterlyAmount: n(watched.quarterlyAmount),
+            discountAmount: n(watched.discountAmount),
             tenure: n(watched.tenure),
             dueDayOfMonth: n(watched.dueDayOfMonth),
             payAllocation: Boolean(watched.payAllocation),
@@ -340,6 +346,7 @@ function BookingForm({
                 startOfWorkAmount: n(formData.startOfWorkAmount),
                 onPossessionAmount: payPossession ? n(formData.onPossessionAmount) : 0,
                 quarterlyAmount: n(formData.quarterlyAmount),
+                discountAmount: n(formData.discountAmount),
                 tenure: n(formData.tenure),
                 dueDayOfMonth: n(formData.dueDayOfMonth),
                 payAllocation: Boolean(formData.payAllocation),
@@ -364,7 +371,7 @@ function BookingForm({
                 setSubmitError(response.message || 'Failed to create booking.');
                 return;
             }
-            callback(response,data.customer?.uuid);
+            callback(response, data.customer?.uuid);
         } catch {
             setSubmitError('Failed to create booking. Please try again.');
         } finally {
@@ -372,13 +379,13 @@ function BookingForm({
         }
     };
 
-    const amountField = (name: string, label: string) => (
+    const amountField = (name: string, label: string, required = true) => (
         <Grid size={{ xs: 12, sm: 6, md: 4 }}>
             <Controller
                 name={name as any}
                 control={control}
                 rules={{
-                    required: { value: true, message: `${label} is required` },
+                    ...(required ? { required: { value: true, message: `${label} is required` } } : {}),
                     min: { value: 0, message: 'Must be 0 or more' },
                 }}
                 render={({ field, fieldState: { error } }) => (
@@ -401,7 +408,7 @@ function BookingForm({
     );
 
     const isExactMatch =
-    Math.round(Number(grandTotal) * 100) === Math.round(Number(plotPrice) * 100);
+        Math.round(Number(grandTotal) * 100) === Math.round(Number(effectivePlotPrice) * 100);
 
     return (
         <form onSubmit={handleSubmit(onSubmit)}>
@@ -430,7 +437,7 @@ function BookingForm({
 
             {/* ── Category & Plot selection ── */}
             <Card sx={{ mb: 3 }}>
-                <ProgressBar formLoader={loading || formLoader}/>
+                <ProgressBar formLoader={loading || formLoader} />
                 <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
                     <Typography variant="h6" sx={{ mb: 3 }}>Plot</Typography>
                     <Grid container spacing={3} alignItems="flex-end">
@@ -532,7 +539,7 @@ function BookingForm({
             <Card sx={{ mb: 3 }}>
                 <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
                     <Typography variant="h6" sx={{ mb: 3 }}>Payment Breakdown</Typography>
-                    <Grid container spacing={3} sx={{mb:3}}>
+                    <Grid container spacing={3} sx={{ mb: 3 }}>
                         {amountField('tokenAmount', 'Token Amount')}
                         {amountField('bookingAmount', 'Booking Amount')}
                         {amountField('allocationAmount', 'Allocation Amount')}
@@ -572,6 +579,7 @@ function BookingForm({
                         {possessionAfterInstallments && amountField('onPossessionAmount', 'On Possession Amount')}
 
                         {amountField('quarterlyAmount', 'Quarterly Amount')}
+                        {amountField('discountAmount', 'Discount Amount', false)}
 
                         <Grid size={{ xs: 12, sm: 6, md: 4 }}>
                             <Controller
@@ -697,8 +705,8 @@ function BookingForm({
                                 />
                             </Grid>
                         )}
-
                     </Grid>
+
                     {/* ── Payment Status Switches (bottom of form) ── */}
                     <Grid container spacing={2}>
                         {PAY_FLAGS.map(({ name, label }) => (
@@ -741,7 +749,7 @@ function BookingForm({
                             <Grid container spacing={2}>
                                 <Grid size={{ xs: 6, sm: 2.4 }}>
                                     <Typography variant="caption" color="text.secondary">Plot Price</Typography>
-                                    <Typography variant="body2" fontWeight={600}>{fmt(plotPrice)}</Typography>
+                                    <Typography variant="body2" fontWeight={600}>{fmt(effectivePlotPrice)}</Typography>
                                 </Grid>
                                 <Grid size={{ xs: 6, sm: 2.4 }}>
                                     <Typography variant="caption" color="text.secondary">Fixed Payments</Typography>
