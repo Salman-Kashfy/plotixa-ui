@@ -1099,9 +1099,6 @@ function CustomerPayments({ customer }: { customer: Customer }) {
                         <DetailItem label="Customer" value={customerName} />
                     </Grid>
                     <Grid size={{ xs: 6, md: 3 }}>
-                        <DetailItem label="Plot" value={`Plot ${payment.plot?.plotNo || '—'}`} />
-                    </Grid>
-                    <Grid size={{ xs: 6, md: 3 }}>
                         <DetailItem
                             label="Amount"
                             value={displayAmount(currencyCode, payment.amount)}
@@ -1110,14 +1107,19 @@ function CustomerPayments({ customer }: { customer: Customer }) {
                     <Grid size={{ xs: 6, md: 3 }}>
                         <DetailItem label="Status" value={payment.status} />
                     </Grid>
+                    <Grid size={{ xs: 6, md: 3 }}>
+                        <DetailItem
+                            label="First Half"
+                            value={payment.isFirstHalf
+                                ? <Chip label="Yes" size="small" color="success" />
+                                : <Chip label="No" size="small" color="muted" />}
+                        />
+                    </Grid>
                 </Grid>
 
                 <Divider sx={{ my: 2 }} />
 
                 <Grid container spacing={2}>
-                    <Grid size={{ xs: 6, md: 3 }}>
-                        <DetailItem label="Type" value={PaymentTypeLabel[payment.type]} />
-                    </Grid>
                     {payment.paymentMethod === PaymentMethod.online ? (
                         <Grid size={{ xs: 6, md: 3 }}>
                             <DetailItem label="Transaction No" value={payment.transactionNo} />
@@ -1133,14 +1135,6 @@ function CustomerPayments({ customer }: { customer: Customer }) {
                             <DetailItem label="Monthly Installment" value={payment.installmentNumber} />
                         </Grid>
                     ) : null}
-                    <Grid size={{ xs: 6, md: 3 }}>
-                        <DetailItem
-                            label="First Half"
-                            value={payment.isFirstHalf
-                                ? <Chip label="Yes" size="small" color="success" />
-                                : <Chip label="No" size="small" color="muted" />}
-                        />
-                    </Grid>
                     <Grid size={{ xs: 6, md: 3 }}>
                         <DetailItem
                             label="Created"
