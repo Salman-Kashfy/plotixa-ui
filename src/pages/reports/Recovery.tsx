@@ -30,6 +30,7 @@ import {
     useTheme,
 } from '@mui/material';
 import {
+    Download as DownloadIcon,
     KeyboardArrowDown,
     KeyboardArrowUp,
 } from '@mui/icons-material';
@@ -46,7 +47,7 @@ import { InstallmentStatus } from '../../services/booking.service';
 import { displayAmount } from '../../utils/format';
 import Grid from '@mui/material/Grid2';
 import PageTitle from '../../components/PageTitle';
-import {SelectClearIcon} from '../../components/SelectClearIcon';
+import { SelectClearIcon } from '../../components/SelectClearIcon';
 
 export interface RecoveryItem {
     uuid?: string;
@@ -105,6 +106,48 @@ const DetailItem = ({ label, value }: { label: string; value: React.ReactNode })
     </Box>
 );
 
+function escapeCsvCell(value: unknown): string {
+    const str = String(value ?? '');
+    if (/[",\n\r]/.test(str)) {
+        return `"${str.replace(/"/g, '""')}"`;
+    }
+    return str;
+}
+
+function downloadCsvRows(rows: Array<Array<unknown>>, filename: string) {
+    const csvContent = rows.map((row) => row.map(escapeCsvCell).join(',')).join('\r\n');
+    const blob = new Blob([`\uFEFF${csvContent}`], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+}
+
+function triggerBlobDownload(blob: Blob, filename: string) {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+}
+
+function extractRecoveryList(response: any): RecoveryItem[] {
+    if (!response) return [];
+    if (Array.isArray(response)) return response;
+    const payload = response?.data ?? response;
+    if (Array.isArray(payload)) return payload;
+    if (Array.isArray(payload?.list)) return payload.list;
+    if (Array.isArray(response?.list)) return response.list;
+    return [];
+}
+
 export function RecoveryReport({
     rowsPerPage = 20,
     onCustomerClick,
@@ -126,6 +169,7 @@ export function RecoveryReport({
     const [total, setTotal] = useState(0);
     const [page, setPage] = useState(0);
     const [loading, setLoading] = useState(true);
+    const [exporting, setExporting] = useState(false);
     const [error, setError] = useState('');
     const [expandedKey, setExpandedKey] = useState<string | null>(null);
 
@@ -142,10 +186,10 @@ export function RecoveryReport({
 
         const params: RecoveryPayload = {
             page: page + 1,
-            projectUuid: projectUuid,
+            projectUuid,
             startDate: dateRange?.[0]?.format('YYYY-MM-DD') || '',
             endDate: dateRange?.[1]?.format('YYYY-MM-DD') || '',
-            status: status || null
+            status: status || null,
         };
 
         setLoading(true);
@@ -164,13 +208,7 @@ export function RecoveryReport({
                 }
 
                 const payload = response?.data ?? response;
-                const list = Array.isArray(payload)
-                    ? payload
-                    : Array.isArray(payload?.list)
-                      ? payload.list
-                      : Array.isArray(response?.list)
-                        ? response.list
-                        : [];
+                const list = extractRecoveryList(response);
 
                 const totalCount =
                     response?.pagination?.total ??
@@ -205,6 +243,109 @@ export function RecoveryReport({
     const handleStatusChange = (value: InstallmentStatus | '') => {
         setStatus(value);
         setPage(0);
+    };
+
+    const handleExport = async () => {
+        if (!projectUuid || exporting) return;
+
+        const startStr = dateRange?.[0]?.format('YYYY-MM-DD') || '';
+        const endStr = dateRange?.[1]?.format('YYYY-MM-DD') || '';
+        const filename = `recovery-report-${startStr || 'all'}-to-${endStr || 'all'}.csv`;
+
+        const params: RecoveryPayload = {
+            projectUuid,
+            startDate: startStr,
+            endDate: endStr,
+            status: status || null,
+            export: true,
+        };
+
+        setExporting(true);
+        setError('');
+
+        try {
+            const response: any = await RecoveryService(params);
+
+            if (response instanceof Blob) {
+                triggerBlobDownload(response, filename);
+                return;
+            }
+
+            if (typeof response === 'string' && response.trim()) {
+                const csvBlob = new Blob([response], { type: 'text/csv;charset=utf-8;' });
+                triggerBlobDownload(csvBlob, filename);
+                return;
+            }
+
+            if (response?.status === false) {
+                setError(response?.message || 'Unable to export recovery sheet.');
+                return;
+            }
+
+            const exportList = extractRecoveryList(response);
+            const rowsToExport = exportList.length ? exportList : items;
+
+            const headers = [
+                'Customer',
+                'Customer Phone',
+                'Plot',
+                'First Half Actual %',
+                'First Half Target %',
+                'First Half Amount',
+                'Net Amount',
+                'Booking Date',
+                'Due Date',
+                'Amount',
+                'Ledger Amount',
+                'Total Due',
+                'Status',
+            ];
+
+            const csvRows = rowsToExport.map((item) => {
+                const customer = item.booking?.customer;
+                const customerName =
+                    `${customer?.firstName || ''} ${customer?.lastName || ''}`.trim() || '';
+                const customerPhone =
+                    [customer?.phoneCode, customer?.phoneNumber].filter(Boolean).join(' ') || '';
+
+                const netAmount = toNum(item.booking?.netAmount);
+                const firstHalfAmount = toNum(item.booking?.firstHalfAmount);
+                const targetPerc =
+                    item.booking?.firstHalfPerc != null && item.booking.firstHalfPerc !== ''
+                        ? toNum(item.booking.firstHalfPerc)
+                        : '';
+                const actualPerc =
+                    netAmount > 0 ? ((firstHalfAmount / netAmount) * 100).toFixed(2) : '0.00';
+
+                const amountNum = toNum(item.amount);
+                const ledgerNum = toNum(item.ledgerAmount);
+                const totalDueNum = amountNum + ledgerNum;
+
+                return [
+                    customerName,
+                    customerPhone,
+                    item.booking?.plotName || '',
+                    actualPerc,
+                    targetPerc,
+                    firstHalfAmount,
+                    netAmount,
+                    item.booking?.createdAt
+                        ? dayjs(item.booking.createdAt).format('YYYY-MM-DD HH:mm')
+                        : '',
+                    item.dueDate ? dayjs(item.dueDate).format('YYYY-MM-DD') : '',
+                    amountNum,
+                    ledgerNum,
+                    item.ledgerAmount != null ? totalDueNum : amountNum,
+                    item.status,
+                ];
+            });
+
+            downloadCsvRows([headers, ...csvRows], filename);
+        } catch {
+            setError('Unable to export recovery sheet. Please try again.');
+        } finally {
+            setExporting(false);
+        }
     };
 
     const columns = [
@@ -396,7 +537,7 @@ export function RecoveryReport({
             <PageTitle title="Recovery Sheet" />
             <Card>
                 <CardContent sx={{ p: { xs: 2, sm: 3 }, overflow: 'hidden' }}>
-                    <Grid container spacing={2} sx={{ mb: 3 }}>
+                    <Grid container spacing={2} alignItems="flex-end" sx={{ mb: 3 }}>
                         <Grid size={{ xs: 12, sm: 6, md: 4 }}>
                             <LocalizationProvider dateAdapter={AdapterDayjs}>
                                 <DateRangePicker
@@ -429,16 +570,11 @@ export function RecoveryReport({
                                 />
                             </LocalizationProvider>
                         </Grid>
-                        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+                        <Grid size={{ xs: 12, sm: 6, md: 4 }}>
                             <FormControl
                                 fullWidth
                                 size="small"
                                 variant="standard"
-                                sx={{
-                                    '&:hover .clear-select-btn': {
-                                        opacity: 1,
-                                    },
-                                }}
                             >
                                 <InputLabel id="recovery-status-label">Status</InputLabel>
                                 <Select
@@ -465,6 +601,23 @@ export function RecoveryReport({
                                     ))}
                                 </Select>
                             </FormControl>
+                        </Grid>
+                        <Grid size={{ xs: 12, sm: 6, md: 4 }}
+                            sx={{
+                                display: 'flex',
+                                justifyContent: { xs: 'flex-start', sm: 'flex-end' },
+                            }}
+                        >
+                            <Button
+                                size="small"
+                                startIcon={
+                                    exporting ? <CircularProgress size={16} /> : <DownloadIcon />
+                                }
+                                onClick={handleExport}
+                                disabled={exporting || loading || !projectUuid}
+                            >
+                                {exporting ? 'Exporting...' : 'Export'}
+                            </Button>
                         </Grid>
                     </Grid>
 
