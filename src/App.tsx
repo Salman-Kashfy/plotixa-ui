@@ -38,6 +38,7 @@ import EditBookingPage from "./pages/booking/EditBooking";
 
 // Supporting Components
 import PermissionDenied from "./components/PermissionDenied";
+import { RecoveryReport } from './pages/reports/Recovery';
 
 function App() {
     const storageKey = constants.LOCAL_STORAGE_TOKEN;
@@ -88,6 +89,7 @@ function App() {
                         <Route path={ROUTES.BOOKING.LIST} exact={true} element={<DashboardLayoutRoute isAuth={true} component={Booking} permissionName={PERMISSIONS.BOOKING.LIST} />} />
                         <Route path={ROUTES.BOOKING.CREATE} exact={true} element={<DashboardLayoutRoute isAuth={true} component={CreateBookingPage} permissionName={PERMISSIONS.BOOKING.CREATE} />} />
                         <Route path={ROUTES.BOOKING.EDIT()} exact={true} element={<DashboardLayoutRoute isAuth={true} component={EditBookingPage} permissionName={PERMISSIONS.BOOKING.UPDATE} />} />
+                        <Route path={ROUTES.REPORTS.RECOVERY} exact={true} element={<DashboardLayoutRoute isAuth={true} component={RecoveryReport} permissionName={PERMISSIONS.REPORT.RECOVERY} />} />
                     </Routes>
                 </Router>
             </ToastContext.Provider>

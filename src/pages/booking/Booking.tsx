@@ -88,7 +88,7 @@ function Booking() {
             const list = response.data?.list || [];
             setRows(list.map((e: any) => ({
                 id: e.uuid,
-                plot: `Plot ${e.plot?.plotNo || '—'}`,
+                plot: e.plotName,
                 customer: `${e.customer?.firstName || ''} ${e.customer?.lastName || ''}`.trim() || '—',
                 plotPrice: fmt(e.plotPrice),
                 tenure: `${e.tenureMonths} months`,

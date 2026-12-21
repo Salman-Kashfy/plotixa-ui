@@ -129,9 +129,9 @@ export const GetBooking = async (id: string, projectUuid?: string) => {
 };
 
 export enum InstallmentStatus {
-    PENDING = 'pending',
     PAID = 'paid',
     LEDGER = 'ledger',
+    PENDING = 'pending',
     OVERDUE = 'overdue',
 }
 

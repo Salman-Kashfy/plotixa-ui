@@ -219,6 +219,7 @@ export const apiUrl = {
     installments: '/installments',
     payments: '/payments',
     search: '/payments/search',
+    recovery: '/reports/recovery',
 }
 
 export const ROUTES = {
@@ -347,6 +348,9 @@ export const ROUTES = {
         CREATE: '/booking/create',
         EDIT: ((id = null) => '/booking/' + (id || ':id') + '/edit'),
         VIEW: ((uuid: string | null = null, customerUuid: string | null = null) => '/customer/' + (customerUuid || ':customerUuid')+ '?tab=bookings&bookingUuid=' + (uuid || ':uuid')),
+    },
+    REPORTS: {
+        RECOVERY: '/reports/recovery'
     },
     PAYMENT: {
         VIEW: ((invoiceNo: string | null = null, customerUuid: string | null = null) => '/customer/' + (customerUuid || ':customerUuid')+ '?tab=payments&invoiceNo=' + (invoiceNo || ':invoiceNo')),
@@ -481,10 +485,7 @@ export const PERMISSIONS = {
         DELETE: 'booking:delete',
     },
     REPORT: {
-        PT_COMMISSION: 'report:pt_commission',
-    },
-    GYM_QR_SESSION: {
-        LIST: 'gym_qr_session:view',
+        RECOVERY: 'report:recovery',
     },
     DISCOUNT: {
         LIST: 'discount:view',

@@ -688,7 +688,7 @@ function CustomerBookings({
                         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
                             <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, alignItems: 'center', width: '100%' }}>
                                 <Typography fontWeight={600}>
-                                    Plot {booking.plot?.plotNo || '—'}
+                                    {booking.plotName || '—'}
                                 </Typography>
                                 <Typography color="text.secondary">
                                     {booking.tenureMonths || 0} months
@@ -722,7 +722,7 @@ function CustomerBookings({
                             )}
                             <Grid container spacing={2} sx={{ mb: 3 }}>
                                 {[
-                                    ['Plot', `Plot ${booking.plot?.plotNo || '—'}`],
+                                    ['Plot', booking.plotName],
                                     ['Customer', `${booking.customer?.firstName || ''} ${booking.customer?.lastName || ''}`.trim() || '—'],
                                     ['Due Day of Month', booking.dueDayOfMonth ?? '—'],
                                     ['Plot Price', displayAmount(currencyCode, booking.plotPrice)],
