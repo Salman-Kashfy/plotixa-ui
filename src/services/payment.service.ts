@@ -58,10 +58,7 @@ export type Payment = {
     installmentNumber?: number;
     createdAt: string;
     updatedAt: string;
-    plot?: {
-        uuid: string;
-        plotNo: number;
-    };
+    plotName: string;
     customer?: {
         uuid: string;
         firstName: string;

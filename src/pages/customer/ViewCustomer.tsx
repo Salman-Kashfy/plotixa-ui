@@ -199,7 +199,6 @@ function CustomerTokens({ customer }: { customer: Customer }) {
     const tokenColumns = [
         { id: 'invoiceNumber', label: 'Token No.', minWidth: 100 },
         { id: 'plot', label: 'Plot', minWidth: 120 },
-        { id: 'category', label: 'Category', minWidth: 120 },
         { id: 'amount', label: 'Amount', minWidth: 120 },
         { id: 'status', label: 'Status', minWidth: 110 },
         { id: 'expiresIn', label: 'Expires In', minWidth: 100 },
@@ -212,7 +211,6 @@ function CustomerTokens({ customer }: { customer: Customer }) {
         plot: token.plotName || (token.plot?.block?.name
             ? `${token.plot.block.name} - ${token.plot.plotNo}`
             : `Plot ${token.plot?.plotNo || '—'}`),
-        category: token.plot?.category?.name || '—',
         amount: `${currencyCode} ${Number(token.amount || 0).toLocaleString()}`,
         status: (
             <Chip
@@ -1037,7 +1035,7 @@ function CustomerPayments({ customer }: { customer: Customer }) {
     const columns = [
         { id: 'invoiceNumber', label: 'Invoice No.', minWidth: 100 },
         { id: 'type', label: 'Type', minWidth: 110 },
-        { id: 'plot', label: 'Plot', minWidth: 120 },
+        { id: 'plotName', label: 'Plot', minWidth: 120 },
         { id: 'amount', label: 'Amount', minWidth: 120 },
         { id: 'paymentMethod', label: 'Payment Method', minWidth: 120 },
         { id: 'status', label: 'Status', minWidth: 100 },
@@ -1049,7 +1047,7 @@ function CustomerPayments({ customer }: { customer: Customer }) {
         invoiceNumber: payment.invoiceNumber,
         type: PaymentTypeLabel[payment.type],
         paymentMethod: PaymentMethodLabel[payment.paymentMethod],
-        plot: `Plot ${payment.plot?.plotNo || '—'}`,
+        plotName: payment.plotName,
         amount: displayAmount(currencyCode, payment.amount),
         status: (
             <Chip

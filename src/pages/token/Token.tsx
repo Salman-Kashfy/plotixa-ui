@@ -47,8 +47,7 @@ function Token() {
     const columns = [
         { id: 'invoiceNumber',   label: 'Token No.',  minWidth: 100 },
         { id: 'customer',  label: 'Customer',  minWidth: 160 },
-        { id: 'plot',      label: 'Plot',       minWidth: 120 },
-        { id: 'category',  label: 'Category',   minWidth: 120 },
+        { id: 'plotName',      label: 'Plot',       minWidth: 120 },
         { id: 'amount',    label: 'Amount',     minWidth: 120 },
         { id: 'status',    label: 'Status',     minWidth: 110 },
         { id: 'expiresIn', label: 'Expires In',  minWidth: 100 },
@@ -73,10 +72,7 @@ function Token() {
                 id: e.uuid || e.id,
                 customer: `${e.customer?.firstName || ''} ${e.customer?.lastName || ''}`.trim() || '—',
                 invoiceNumber: e.invoiceNumber ?? '—',
-                plot: e.plotName || (e.plot?.block?.name
-                    ? `${e.plot.block.name} - ${e.plot.plotNo}`
-                    : `Plot ${e.plot?.plotNo || '—'}`),
-                category: e.plot?.category?.name || '—',
+                plotName: e.plotName,
                 amount: `${currencyCode} ${Number(e.amount || 0).toLocaleString()}`,
                 expiresIn: `${getTokenExpiresInDays(e.status, e.expiredAt)} days`,
                 status: e.status ? (
