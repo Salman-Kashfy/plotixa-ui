@@ -23,6 +23,7 @@ export type CreatePlotPayload = {
     startPlotNo: number;
     endPlotNo?: number;
     price: number;
+    firstHalfPerc: number | null;
     area: number;
     plcUuids?: string[];
 };

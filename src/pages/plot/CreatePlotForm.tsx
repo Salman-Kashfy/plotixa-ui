@@ -105,6 +105,7 @@ function CreatePlotForm({ callback, btnLabel, loading }: Props) {
             ...(endPlotNo === undefined ? {} : { endPlotNo }),
             price: Number(formData.price),
             area: Number(formData.area),
+            firstHalfPerc: Number(formData.firstHalfPerc) || null,
             ...(selectedPlcUuids.length > 0 ? { plcUuids: selectedPlcUuids } : {}),
         };
 

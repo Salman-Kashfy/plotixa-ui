@@ -70,6 +70,7 @@ function Plot() {
         { id: 'plot',     label: 'Plot',     minWidth: 120 },
         { id: 'category', label: 'Category', minWidth: 160 },
         { id: 'area',     label: 'Area',     minWidth: 100 },
+        { id: 'firstHalfPerc',     label: 'First Half',     minWidth: 100 },
         { id: 'price',    label: 'Price',    minWidth: 140 },
         { id: 'status',   label: 'Status',   minWidth: 120 },
         { id: 'actions',  label: 'Actions',  minWidth: 100 },
@@ -144,6 +145,7 @@ function Plot() {
                 plot: `${e.block?.name || ''}-${e.plotNo}`,
                 category: e.category?.name || '—',
                 area: e.area ?? '—',
+                firstHalfPerc: e.firstHalfPerc ? e.firstHalfPerc+'%' : '—',
                 price: Number.isFinite(Number(e.price))
                     ? `${currencyCode ? `${currencyCode} ` : ''}${Number(e.price).toLocaleString(undefined, {
                         maximumFractionDigits: 0,
