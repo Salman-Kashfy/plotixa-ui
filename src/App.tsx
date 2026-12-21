@@ -14,10 +14,6 @@ import Dashboard from "./pages/dashboard/Dashboard";
 import Signin from "./pages/auth/Signin";
 import ForgotPassword from "./pages/auth/ForgotPassword";
 import Invitation from "./pages/auth/Invitation";
-import Brand from "./pages/brand/Brand";
-import CreateBrand from "./pages/brand/CreateBrand";
-import EditBrand from "./pages/brand/EditBrand";
-import ViewBrand from "./pages/brand/ViewBrand";
 import GymActivation from "./pages/brand/GymActivation";
 import Expense from "./pages/expense/Expense";
 import CreateExpense from "./pages/expense/CreateExpense";
@@ -38,7 +34,8 @@ import EditBookingPage from "./pages/booking/EditBooking";
 
 // Supporting Components
 import PermissionDenied from "./components/PermissionDenied";
-import { RecoveryReport } from './pages/reports/Recovery';
+import Report from './pages/reports/Report';
+import RecoveryReport from './pages/reports/Recovery';
 
 function App() {
     const storageKey = constants.LOCAL_STORAGE_TOKEN;
@@ -68,14 +65,9 @@ function App() {
                         <Route path={ROUTES.AUTH.LOGIN} exact={true} element={<AuthLayoutRoute isAuth={false} component={Signin} />} />
                         <Route path={ROUTES.AUTH.FORGOT_PASSWORD} exact={true} element={<AuthLayoutRoute isAuth={false} component={ForgotPassword} />} />
                         <Route path={ROUTES.AUTH.INVITATION} exact={true} element={<AuthLayoutRoute isAuth={false} component={Invitation} />} />
-                        <Route path={ROUTES.BRAND.LIST} exact={true} element={<DashboardLayoutRoute isAuth={true} component={Brand} permissionName={PERMISSIONS.BRAND.LIST} />} />
-                        <Route path={ROUTES.BRAND.CREATE} exact={true} element={<DashboardLayoutRoute isAuth={true} component={CreateBrand} permissionName={PERMISSIONS.BRAND.CREATE} />} />
-                        <Route path={ROUTES.BRAND.EDIT()} exact={true} element={<DashboardLayoutRoute isAuth={true} component={EditBrand} permissionName={PERMISSIONS.BRAND.UPDATE} />} />
-                        <Route path={ROUTES.BRAND.VIEW()} exact={true} element={<DashboardLayoutRoute isAuth={true} component={ViewBrand} permissionName={PERMISSIONS.BRAND.LIST} />} />
-                        <Route path={ROUTES.BRAND.ACTIVATION()} exact={true} element={<DashboardLayoutRoute isAuth={true} component={GymActivation} permissionName={PERMISSIONS.BRAND.UPDATE} />} />
                         <Route path={ROUTES.EXPENSE.LIST} exact={true} element={<DashboardLayoutRoute isAuth={true} component={Expense} permissionName={PERMISSIONS.EXPENSE.LIST} />} />
-                        <Route path={ROUTES.EXPENSE.CREATE} exact={true} element={<DashboardLayoutRoute isAuth={true} component={CreateExpense} permissionName={PERMISSIONS.EXPENSE.CREATE} />} />
-                        <Route path={ROUTES.EXPENSE.EDIT()} exact={true} element={<DashboardLayoutRoute isAuth={true} component={EditExpense} permissionName={PERMISSIONS.EXPENSE.UPDATE} />} />
+                        <Route path={ROUTES.EXPENSE.CREATE} exact={true} element={<DashboardLayoutRoute isAuth={true} component={CreateExpense} permissionName={PERMISSIONS.EXPENSE.UPSERT} />} />
+                        <Route path={ROUTES.EXPENSE.EDIT()} exact={true} element={<DashboardLayoutRoute isAuth={true} component={EditExpense} permissionName={PERMISSIONS.EXPENSE.UPSERT} />} />
                         <Route path={ROUTES.PLOT.LIST} exact={true} element={<DashboardLayoutRoute isAuth={true} component={Plot} permissionName={PERMISSIONS.PLOT.LIST} />} />
                         <Route path={ROUTES.PLOT.CREATE} exact={true} element={<DashboardLayoutRoute isAuth={true} component={CreatePlot} permissionName={PERMISSIONS.PLOT.CREATE} />} />
                         <Route path={ROUTES.PLOT.EDIT()} exact={true} element={<DashboardLayoutRoute isAuth={true} component={EditPlot} permissionName={PERMISSIONS.PLOT.UPDATE} />} />
@@ -90,6 +82,7 @@ function App() {
                         <Route path={ROUTES.BOOKING.CREATE} exact={true} element={<DashboardLayoutRoute isAuth={true} component={CreateBookingPage} permissionName={PERMISSIONS.BOOKING.CREATE} />} />
                         <Route path={ROUTES.BOOKING.EDIT()} exact={true} element={<DashboardLayoutRoute isAuth={true} component={EditBookingPage} permissionName={PERMISSIONS.BOOKING.UPDATE} />} />
                         <Route path={ROUTES.REPORTS.RECOVERY} exact={true} element={<DashboardLayoutRoute isAuth={true} component={RecoveryReport} permissionName={PERMISSIONS.REPORT.RECOVERY} />} />
+                        <Route path={ROUTES.REPORTS.REPORT} exact={true} element={<DashboardLayoutRoute isAuth={true} component={Report} />} />
                     </Routes>
                 </Router>
             </ToastContext.Provider>

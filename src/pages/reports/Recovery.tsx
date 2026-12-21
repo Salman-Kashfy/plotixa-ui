@@ -49,7 +49,7 @@ import Grid from '@mui/material/Grid2';
 import PageTitle from '../../components/PageTitle';
 import { SelectClearIcon } from '../../components/SelectClearIcon';
 
-export interface RecoveryItem {
+interface RecoveryItem {
     uuid?: string;
     booking: {
         netAmount: number;
@@ -148,7 +148,7 @@ function extractRecoveryList(response: any): RecoveryItem[] {
     return [];
 }
 
-export function RecoveryReport({
+export default function RecoveryReport({
     rowsPerPage = 20,
     onCustomerClick,
 }: RecoveryTableProps) {

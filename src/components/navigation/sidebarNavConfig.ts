@@ -8,6 +8,7 @@ import WorkspacePremiumIcon from '@mui/icons-material/WorkspacePremium';
 import MenuIcon from '@mui/icons-material/Menu';
 import { ROUTES, PERMISSIONS } from '../../utils/constants';
 import type { SvgIconComponent } from '@mui/icons-material';
+import InsightsIcon from '@mui/icons-material/Insights';
 
 export const DRAWER_WIDTH = 240;
 
@@ -28,6 +29,7 @@ export const sidebarNavItems: SidebarNavItem[] = [
     { key: 'customers', label: 'Customers', route: ROUTES.CUSTOMER.LIST, permission: PERMISSIONS.CUSTOMER.LIST, Icon: BadgeOutlinedIcon, bottomNav: true },
     { key: 'tokens', label: 'Tokens', route: ROUTES.TOKEN.LIST, permission: PERMISSIONS.TOKEN.LIST, Icon: ConfirmationNumberOutlinedIcon, bottomNav: true },
     { key: 'bookings', label: 'Bookings', route: ROUTES.BOOKING.LIST, permission: PERMISSIONS.BOOKING.LIST, Icon: BookmarkOutlinedIcon, bottomNav: true },
+    { key: 'reports', label: 'Reports', route: ROUTES.REPORTS.REPORT, Icon: InsightsIcon, bottomNav: false },
 ];
 
 export const bottomNavMenuItem = {

@@ -231,86 +231,6 @@ export const ROUTES = {
         FORGOT_PASSWORD: '/forgot-password',
         INVITATION: '/invitation/:inviteLink',
     },
-    BRAND: {
-        LIST: '/brands',
-        CREATE: '/brand/create',
-        EDIT: ((id = null) => '/brand/'+(id || ':id')+'/edit'),
-        VIEW: ((id = null) => '/brand/'+(id || ':id')),
-        ACTIVATION: ((id = null) => '/brand/'+(id || ':id')+'/activation'),
-    },
-    GYM: {
-        LIST: '/gyms',
-        CREATE: '/gym/create',
-        EDIT: ((id = null) => '/gym/'+(id || ':id')+'/edit'),
-        VIEW: ((id = null) => '/gym/'+(id || ':id')),
-    },
-    LEAD: {
-        LIST: '/leads',
-        CREATE: '/lead/create',
-        EDIT: ((id = null) => '/lead/'+(id || ':id')+'/edit'),
-        VIEW: ((id = null) => '/lead/'+(id || ':id')),
-    },
-    INSTRUCTOR: {
-        LIST: '/instructors',
-        CREATE: '/instructor/create',
-        EDIT: ((id = null) => '/instructor/'+(id || ':id')+'/edit'),
-        VIEW: ((id = null) => '/instructor/'+(id || ':id')),
-    },
-    SERVICE: {
-        LIST: '/services',
-        CREATE: '/service/create',
-        EDIT: ((id = null) => '/service/'+(id || ':id')+'/edit'),
-        VIEW: ((id = null) => '/service/'+(id || ':id')),
-    },
-    CALENDAR: {
-        VIEW: '/calendar',
-    },
-    MEMBERSHIP_PLAN_GROUP: {
-        LIST: '/membership-plan-groups',
-        CREATE: '/membership-plan-group/create',
-        EDIT: ((id = null) => '/membership-plan-group/'+(id || ':id')+'/edit'),
-        VIEW: ((id = null) => '/membership-plan-group/'+(id || ':id')),
-    },
-    MEMBERSHIP_PLAN: {
-        LIST: '/membership-plans',
-        CREATE: '/membership-plan/create',
-        EDIT: ((id = null) => '/membership-plan/'+(id || ':id')+'/edit'),
-        VIEW: ((id = null) => '/membership-plan/'+(id || ':id')),
-    },
-    PAYMENT_PLAN: {
-        LIST: '/payment-plans',
-        CREATE: '/payment-plan/create',
-        EDIT: ((id = null) => '/payment-plan/'+(id || ':id')+'/edit'),
-        VIEW: ((id = null) => '/payment-plan/'+(id || ':id')),
-    },
-    ADMIN: {
-        LIST: '/admins',
-        CREATE: '/admin/create',
-        EDIT: ((id = null) => '/admin/'+(id || ':id')+'/edit'),
-        VIEW: ((id = null) => '/admin/'+(id || ':id'))
-    },
-    CLASS: {
-        LIST: '/classes',
-        CREATE: '/class/create',
-        EDIT: ((id = null) => '/class/'+(id || ':id')+'/edit'),
-        VIEW: ((id = null) => '/class/'+(id || ':id')),
-    },
-    CLASS_SCHEDULE: {
-        LIST: '/class-schedules',
-        CREATE: '/class-schedule/create',
-        EDIT: ((id = null) => '/class-schedule/'+(id || ':id')+'/edit'),
-        VIEW: ((id = null) => '/class-schedule/'+(id || ':id')),
-    },
-    REPORT: {
-        SALES: '/reports/sales',
-        PT_COMMISSION: '/reports/pt-commission',
-    },
-    MEMBERSHIP: {
-        LIST: '/memberships',
-        CREATE: '/membership/create',
-        EDIT: ((id = null) => '/membership/'+(id || ':id')+'/edit'),
-        VIEW: ((id = null) => '/membership/'+(id || ':id')),
-    },
     EXPENSE: {
         LIST: '/expenses',
         CREATE: '/expense/create',
@@ -350,6 +270,7 @@ export const ROUTES = {
         VIEW: ((uuid: string | null = null, customerUuid: string | null = null) => '/customer/' + (customerUuid || ':customerUuid')+ '?tab=bookings&bookingUuid=' + (uuid || ':uuid')),
     },
     REPORTS: {
+        REPORT: '/reports',
         RECOVERY: '/reports/recovery'
     },
     PAYMENT: {
