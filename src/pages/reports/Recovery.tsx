@@ -13,7 +13,6 @@ import {
     Divider,
     FormControl,
     IconButton,
-    InputAdornment,
     InputLabel,
     MenuItem,
     Select,
@@ -31,7 +30,6 @@ import {
     useTheme,
 } from '@mui/material';
 import {
-    Close as CloseIcon,
     KeyboardArrowDown,
     KeyboardArrowUp,
 } from '@mui/icons-material';
@@ -48,6 +46,7 @@ import { InstallmentStatus } from '../../services/booking.service';
 import { displayAmount } from '../../utils/format';
 import Grid from '@mui/material/Grid2';
 import PageTitle from '../../components/PageTitle';
+import {SelectClearIcon} from '../../components/SelectClearIcon';
 
 export interface RecoveryItem {
     uuid?: string;
@@ -433,42 +432,28 @@ export function RecoveryReport({
                             <FormControl
                                 fullWidth
                                 size="small"
-                                variant="standard">
+                                variant="standard"
+                                sx={{
+                                    '&:hover .clear-select-btn': {
+                                        opacity: 1,
+                                    },
+                                }}
+                            >
                                 <InputLabel id="recovery-status-label">Status</InputLabel>
                                 <Select
                                     labelId="recovery-status-label"
                                     value={status}
                                     label="Status"
+                                    sx={{ pr: status ? 3 : 0 }}
                                     onChange={(e) =>
                                         handleStatusChange(e.target.value as InstallmentStatus | '')
                                     }
                                     endAdornment={
-                                        status ? (
-                                            <InputAdornment
-                                                position="end"
-                                                sx={{
-                                                    position: 'absolute',
-                                                    right: 20,
-                                                    pointerEvents: 'auto',
-                                                }}
-                                            >
-                                                <IconButton
-                                                    className="clear-select-btn"
-                                                    size="small"
-                                                    aria-label="Clear status filter"
-                                                    onMouseDown={(e) => {
-                                                        e.stopPropagation();
-                                                        e.preventDefault();
-                                                    }}
-                                                    onClick={(e) => {
-                                                        e.stopPropagation();
-                                                        handleStatusChange('');
-                                                    }}
-                                                >
-                                                    <CloseIcon fontSize="small" />
-                                                </IconButton>
-                                            </InputAdornment>
-                                        ) : null
+                                        <SelectClearIcon
+                                            visible={Boolean(status)}
+                                            ariaLabel="Clear status filter"
+                                            onClear={() => handleStatusChange('')}
+                                        />
                                     }
                                 >
                                     <MenuItem value="">All</MenuItem>

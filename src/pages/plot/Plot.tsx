@@ -4,7 +4,7 @@ import {
     Table, TableBody, TableCell, TableContainer,
     TableFooter, TableHead, TablePagination, TableRow,
     IconButton, FormControl, InputLabel, Select, MenuItem, Chip, Checkbox, Button,
-    useTheme, useMediaQuery,
+    useTheme, useMediaQuery
 } from '@mui/material';
 import Grid from '@mui/material/Grid2';
 import ModeEditIcon from '@mui/icons-material/ModeEdit';
@@ -23,6 +23,13 @@ import PageTitle from '../../components/PageTitle';
 import TableSpinner from '../../components/TableSpinner';
 import NoRowsFound from '../../components/NoRowsFound';
 import ListingCard from '../../components/ListingCard';
+import { SelectClearIcon } from '../../components/SelectClearIcon';
+
+const clearableSelectControlSx = {
+    '&:hover .clear-select-btn': {
+        opacity: 1,
+    },
+};
 
 function Plot() {
     const theme = useTheme();
@@ -39,7 +46,7 @@ function Plot() {
     const [loading, setLoading] = useState(true);
     const [rows, setRows] = useState<any[]>([]);
     const [blocks, setBlocks] = useState<{ uuid: string; name: string }[]>([]);
-    const [categories, setCategories] = useState<{ id: string; name: string }[]>([]);
+    const [categories, setCategories] = useState<{ uuid?: string; id?: string; name: string }[]>([]);
     const [blockId, setBlockId] = useState('');
     const [categoryId, setCategoryId] = useState('');
     const statusParam = (searchParams.get('status') || '').toUpperCase();
@@ -193,9 +200,21 @@ function Plot() {
                 <CardContent sx={{ p: 3 }}>
                     <Grid container spacing={2}>
                         <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-                            <FormControl variant="standard" fullWidth>
+                            <FormControl variant="standard" fullWidth sx={clearableSelectControlSx}>
                                 <InputLabel>Block</InputLabel>
-                                <Select value={blockId} onChange={(e) => handleBlockChange(e.target.value)} label="Block">
+                                <Select
+                                    value={blockId}
+                                    onChange={(e) => handleBlockChange(e.target.value)}
+                                    label="Block"
+                                    sx={{ pr: blockId ? 3 : 0 }}
+                                    endAdornment={
+                                        <SelectClearIcon
+                                            visible={Boolean(blockId)}
+                                            ariaLabel="Clear block filter"
+                                            onClear={() => handleBlockChange('')}
+                                        />
+                                    }
+                                >
                                     <MenuItem value="">All</MenuItem>
                                     {blocks.map((b) => (
                                         <MenuItem key={b.uuid} value={b.uuid}>{b.name}</MenuItem>
@@ -204,20 +223,47 @@ function Plot() {
                             </FormControl>
                         </Grid>
                         <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-                            <FormControl variant="standard" fullWidth>
+                            <FormControl variant="standard" fullWidth sx={clearableSelectControlSx}>
                                 <InputLabel>Category</InputLabel>
-                                <Select value={categoryId} onChange={(e) => handleCategoryChange(e.target.value)} label="Category">
+                                <Select
+                                    value={categoryId}
+                                    onChange={(e) => handleCategoryChange(e.target.value)}
+                                    label="Category"
+                                    sx={{ pr: categoryId ? 3 : 0 }}
+                                    endAdornment={
+                                        <SelectClearIcon
+                                            visible={Boolean(categoryId)}
+                                            ariaLabel="Clear category filter"
+                                            onClear={() => handleCategoryChange('')}
+                                        />
+                                    }
+                                >
                                     <MenuItem value="">All</MenuItem>
-                                    {categories.map((c) => (
-                                        <MenuItem key={c.uuid} value={c.uuid}>{c.name}</MenuItem>
-                                    ))}
+                                    {categories.map((c) => {
+                                        const key = c.uuid ?? c.id ?? c.name;
+                                        return (
+                                            <MenuItem key={key} value={key}>{c.name}</MenuItem>
+                                        );
+                                    })}
                                 </Select>
                             </FormControl>
                         </Grid>
                         <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-                            <FormControl variant="standard" fullWidth>
+                            <FormControl variant="standard" fullWidth sx={clearableSelectControlSx}>
                                 <InputLabel>Status</InputLabel>
-                                <Select value={status} onChange={(e) => handleStatusChange(e.target.value)} label="Status">
+                                <Select
+                                    value={status}
+                                    onChange={(e) => handleStatusChange(e.target.value)}
+                                    label="Status"
+                                    sx={{ pr: status ? 3 : 0 }}
+                                    endAdornment={
+                                        <SelectClearIcon
+                                            visible={Boolean(status)}
+                                            ariaLabel="Clear status filter"
+                                            onClear={() => handleStatusChange('')}
+                                        />
+                                    }
+                                >
                                     <MenuItem value="">All</MenuItem>
                                     {Object.values(PLOT_STATUS).map((s) => (
                                         <MenuItem key={s} value={s}>
