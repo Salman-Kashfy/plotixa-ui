@@ -222,7 +222,7 @@ function CustomerTokens({ customer }: { customer: Customer }) {
         expiresIn: `${getTokenExpiresInDays(token.status, token.expiredAt)} days`,
         actions: (
             <Box sx={{ display: 'flex' }}>
-                {token.status === TOKEN_STATUS.ACTIVE && hasPermission(PERMISSIONS.BOOKING.CREATE) ? (
+                {token.status === TOKEN_STATUS.ACTIVE && hasPermission(PERMISSIONS.BOOKING.UPSERT) ? (
                     <IconButton
                         component={NavLink}
                         to={`${ROUTES.BOOKING.CREATE}?tokenUuid=${encodeURIComponent(token.uuid || token.id)}`}
@@ -234,7 +234,7 @@ function CustomerTokens({ customer }: { customer: Customer }) {
                     </IconButton>
                 ) : null}
                 {(token.status === TOKEN_STATUS.ACTIVE || token.status === TOKEN_STATUS.EXPIRED)
-                    && hasPermission(PERMISSIONS.TOKEN.UPDATE) ? (
+                    && hasPermission(PERMISSIONS.TOKEN.UPSERT) ? (
                     <Tooltip title="Refund token">
                         <IconButton
                             onClick={() => setRefundTarget(token)}
@@ -255,7 +255,7 @@ function CustomerTokens({ customer }: { customer: Customer }) {
             <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
                     <Typography variant="h6">Tokens</Typography>
-                    {hasPermission(PERMISSIONS.TOKEN.CREATE) ? (
+                    {hasPermission(PERMISSIONS.TOKEN.UPSERT) ? (
                         <Button onClick={openCreateDialog} variant="contained" size="small">
                             Create Token
                         </Button>
@@ -776,7 +776,7 @@ function CustomerBookings({
                                                             size="small"
                                                         />
                                                     ),
-                                                    actions: ![InstallmentStatus.PAID, InstallmentStatus.LEDGER].includes(installment.status) && installment.uuid ? (
+                                                    actions: ![InstallmentStatus.PAID, InstallmentStatus.LEDGER].includes(installment.status) && installment.uuid && hasPermission(PERMISSIONS.INSTALLMENT.PAY) ? (
                                                         <Button
                                                             onClick={() => setPaymentTarget({ booking, installment })}
                                                             color="primary"

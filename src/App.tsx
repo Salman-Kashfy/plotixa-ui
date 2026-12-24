@@ -60,30 +60,30 @@ function App() {
             <ToastContext.Provider value={toastData}>
                 <Router>
                     <Routes>
-                        <Route path={ROUTES.DASHBOARD} exact={true} element={<DashboardLayoutRoute isAuth={true} component={Dashboard} />} />
-                        <Route path={ROUTES.FORBIDDEN} exact={true} element={<DashboardLayoutRoute isAuth={true} component={PermissionDenied} permissionName={false} />} />
-                        <Route path={ROUTES.AUTH.LOGIN} exact={true} element={<AuthLayoutRoute isAuth={false} component={Signin} />} />
-                        <Route path={ROUTES.AUTH.FORGOT_PASSWORD} exact={true} element={<AuthLayoutRoute isAuth={false} component={ForgotPassword} />} />
-                        <Route path={ROUTES.AUTH.INVITATION} exact={true} element={<AuthLayoutRoute isAuth={false} component={Invitation} />} />
-                        <Route path={ROUTES.EXPENSE.LIST} exact={true} element={<DashboardLayoutRoute isAuth={true} component={Expense} permissionName={PERMISSIONS.EXPENSE.LIST} />} />
-                        <Route path={ROUTES.EXPENSE.CREATE} exact={true} element={<DashboardLayoutRoute isAuth={true} component={CreateExpense} permissionName={PERMISSIONS.EXPENSE.UPSERT} />} />
-                        <Route path={ROUTES.EXPENSE.EDIT()} exact={true} element={<DashboardLayoutRoute isAuth={true} component={EditExpense} permissionName={PERMISSIONS.EXPENSE.UPSERT} />} />
-                        <Route path={ROUTES.PLOT.LIST} exact={true} element={<DashboardLayoutRoute isAuth={true} component={Plot} permissionName={PERMISSIONS.PLOT.LIST} />} />
-                        <Route path={ROUTES.PLOT.CREATE} exact={true} element={<DashboardLayoutRoute isAuth={true} component={CreatePlot} permissionName={PERMISSIONS.PLOT.CREATE} />} />
-                        <Route path={ROUTES.PLOT.EDIT()} exact={true} element={<DashboardLayoutRoute isAuth={true} component={EditPlot} permissionName={PERMISSIONS.PLOT.UPDATE} />} />
-                        <Route path={ROUTES.PLC.LIST} exact={true} element={<DashboardLayoutRoute isAuth={true} component={Plc} />} />
-                        <Route path={ROUTES.SETTINGS} exact={true} element={<DashboardLayoutRoute isAuth={true} component={Settings} />} />
-                        <Route path={ROUTES.CUSTOMER.LIST} exact={true} element={<DashboardLayoutRoute isAuth={true} component={Customer} permissionName={PERMISSIONS.CUSTOMER.LIST} />} />
-                        <Route path={ROUTES.CUSTOMER.CREATE} exact={true} element={<DashboardLayoutRoute isAuth={true} component={CreateCustomer} permissionName={PERMISSIONS.CUSTOMER.CREATE} />} />
-                        <Route path={ROUTES.CUSTOMER.EDIT()} exact={true} element={<DashboardLayoutRoute isAuth={true} component={EditCustomer} permissionName={PERMISSIONS.CUSTOMER.UPDATE} />} />
-                        <Route path={ROUTES.CUSTOMER.VIEW()} exact={true} element={<DashboardLayoutRoute isAuth={true} component={ViewCustomer} permissionName={PERMISSIONS.CUSTOMER.LIST} />} />
-                        <Route path={ROUTES.TOKEN.LIST} exact={true} element={<DashboardLayoutRoute isAuth={true} component={Token} permissionName={PERMISSIONS.TOKEN.LIST} />} />
-                        <Route path={ROUTES.BOOKING.LIST} exact={true} element={<DashboardLayoutRoute isAuth={true} component={Booking} permissionName={PERMISSIONS.BOOKING.LIST} />} />
-                        <Route path={ROUTES.BOOKING.CREATE} exact={true} element={<DashboardLayoutRoute isAuth={true} component={CreateBookingPage} permissionName={PERMISSIONS.BOOKING.CREATE} />} />
-                        <Route path={ROUTES.BOOKING.EDIT()} exact={true} element={<DashboardLayoutRoute isAuth={true} component={EditBookingPage} permissionName={PERMISSIONS.BOOKING.UPDATE} />} />
-                        <Route path={ROUTES.REPORTS.RECOVERY} exact={true} element={<DashboardLayoutRoute isAuth={true} component={RecoveryReport} permissionName={PERMISSIONS.REPORT.RECOVERY} />} />
-                        <Route path={ROUTES.REPORTS.REPORT} exact={true} element={<DashboardLayoutRoute isAuth={true} component={Report} />} />
-                        <Route path={ROUTES.REPORTS.COLLECTION} exact={true} element={<DashboardLayoutRoute isAuth={true} component={CollectionReport} />} />
+                        <Route path={ROUTES.DASHBOARD} element={<DashboardLayoutRoute isAuth={true} component={Dashboard} />} />
+                        <Route path={ROUTES.FORBIDDEN} element={<DashboardLayoutRoute isAuth={true} component={PermissionDenied} permissionName={false} />} />
+                        <Route path={ROUTES.AUTH.LOGIN} element={<AuthLayoutRoute isAuth={false} component={Signin} />} />
+                        <Route path={ROUTES.AUTH.FORGOT_PASSWORD} element={<AuthLayoutRoute isAuth={false} component={ForgotPassword} />} />
+                        <Route path={ROUTES.AUTH.INVITATION} element={<AuthLayoutRoute isAuth={false} component={Invitation} />} />
+                        <Route path={ROUTES.EXPENSE.LIST} element={<DashboardLayoutRoute isAuth={true} component={Expense} permissionName={PERMISSIONS.EXPENSE.LIST} />} />
+                        <Route path={ROUTES.EXPENSE.CREATE} element={<DashboardLayoutRoute isAuth={true} component={CreateExpense} permissionName={PERMISSIONS.EXPENSE.UPSERT} />} />
+                        <Route path={ROUTES.EXPENSE.EDIT()} element={<DashboardLayoutRoute isAuth={true} component={EditExpense} permissionName={PERMISSIONS.EXPENSE.UPSERT} />} />
+                        <Route path={ROUTES.PLOT.LIST} element={<DashboardLayoutRoute isAuth={true} component={Plot} permissionName={PERMISSIONS.PLOT.LIST} />} />
+                        <Route path={ROUTES.PLOT.CREATE} element={<DashboardLayoutRoute isAuth={true} component={CreatePlot} permissionName={PERMISSIONS.PLOT.CREATE} />} />
+                        <Route path={ROUTES.PLOT.EDIT()} element={<DashboardLayoutRoute isAuth={true} component={EditPlot} permissionName={PERMISSIONS.PLOT.UPDATE} />} />
+                        <Route path={ROUTES.PLC.LIST} element={<DashboardLayoutRoute isAuth={true} component={Plc} permissionName={PERMISSIONS.PLC.LIST} />} />
+                        <Route path={ROUTES.SETTINGS} element={<DashboardLayoutRoute isAuth={true} component={Settings} permissionName={PERMISSIONS.SETTINGS.LIST} />} />
+                        <Route path={ROUTES.CUSTOMER.LIST} element={<DashboardLayoutRoute isAuth={true} component={Customer} permissionName={PERMISSIONS.CUSTOMER.LIST} />} />
+                        <Route path={ROUTES.CUSTOMER.CREATE} element={<DashboardLayoutRoute isAuth={true} component={CreateCustomer} permissionName={PERMISSIONS.CUSTOMER.CREATE} />} />
+                        <Route path={ROUTES.CUSTOMER.EDIT()} element={<DashboardLayoutRoute isAuth={true} component={EditCustomer} permissionName={PERMISSIONS.CUSTOMER.UPDATE} />} />
+                        <Route path={ROUTES.CUSTOMER.VIEW()} element={<DashboardLayoutRoute isAuth={true} component={ViewCustomer} permissionName={PERMISSIONS.CUSTOMER.LIST} />} />
+                        <Route path={ROUTES.TOKEN.LIST} element={<DashboardLayoutRoute isAuth={true} component={Token} permissionName={PERMISSIONS.TOKEN.LIST} />} />
+                        <Route path={ROUTES.BOOKING.LIST} element={<DashboardLayoutRoute isAuth={true} component={Booking} permissionName={PERMISSIONS.BOOKING.LIST} />} />
+                        <Route path={ROUTES.BOOKING.CREATE} element={<DashboardLayoutRoute isAuth={true} component={CreateBookingPage} permissionName={PERMISSIONS.BOOKING.UPSERT} />} />
+                        <Route path={ROUTES.BOOKING.EDIT()} element={<DashboardLayoutRoute isAuth={true} component={EditBookingPage} permissionName={PERMISSIONS.BOOKING.UPSERT} />} />
+                        <Route path={ROUTES.REPORTS.REPORT} element={<DashboardLayoutRoute isAuth={true} component={Report} />} />
+                        <Route path={ROUTES.REPORTS.RECOVERY} element={<DashboardLayoutRoute isAuth={true} component={RecoveryReport} permissionName={PERMISSIONS.REPORT.RECOVERY} />} />
+                        <Route path={ROUTES.REPORTS.COLLECTION} element={<DashboardLayoutRoute isAuth={true} component={CollectionReport} permissionName={PERMISSIONS.REPORT.COLLECTION} />} />
                     </Routes>
                 </Router>
             </ToastContext.Provider>

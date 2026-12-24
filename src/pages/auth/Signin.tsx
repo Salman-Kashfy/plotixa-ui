@@ -9,7 +9,7 @@ import {useForm, Controller} from "react-hook-form"
 import {AdminContext} from '../../hooks/AdminContext';
 import {AdminLogin, UserPermissions} from "../../services/auth/auth.service";
 import {GetProjects} from "../../services/projects.service";
-import {ROUTES, SUBSCRIPTION_STATUS, constants} from "../../utils/constants";
+import {ROUTES, constants} from "../../utils/constants";
 import FormInput from "../../components/FormInput";
 
 function Signin() {
@@ -51,15 +51,16 @@ function Signin() {
                         localStorage.setItem(constants.PROJECT_UUID, projectUuid)
                         adminContext.setProjectUuid(projectUuid)
                     }
-                    if (permissionsResponse.status) {
-                        if(permissionsResponse.data.user?.subscriptionStatus === SUBSCRIPTION_STATUS.EXPIRED){
-                            navigate(ROUTES.SUBSCRIPTION.BILLING)
-                        }else{
-                            navigate(ROUTES.DASHBOARD)
-                        }
-                    } else {
-                        setErrorMessage('Permission denied!')
-                    }
+                     navigate(ROUTES.DASHBOARD)
+                    // if (permissionsResponse.status) {
+                    //     if(permissionsResponse.data.user?.subscriptionStatus === SUBSCRIPTION_STATUS.EXPIRED){
+                    //         navigate(ROUTES.SUBSCRIPTION.BILLING)
+                    //     }else{
+                    //         navigate(ROUTES.DASHBOARD)
+                    //     }
+                    // } else {
+                    //     setErrorMessage('Permission denied!')
+                    // }
                 }).catch((error) => {
                     setLoading(false)
                     console.log(error)

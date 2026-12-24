@@ -84,7 +84,7 @@ function Token() {
                 ) : '—',
                 actions: (
                     <Box sx={{ display: 'flex' }}>
-                        {e.status === TOKEN_STATUS.ACTIVE && hasPermission(PERMISSIONS.BOOKING.CREATE) ? (
+                        {e.status === TOKEN_STATUS.ACTIVE && hasPermission(PERMISSIONS.BOOKING.UPSERT) ? (
                             <IconButton
                                 component={NavLink}
                                 to={`${ROUTES.BOOKING.CREATE}?tokenUuid=${encodeURIComponent(e.uuid || e.id)}`}
@@ -96,7 +96,7 @@ function Token() {
                             </IconButton>
                         ) : null}
                         {(e.status === TOKEN_STATUS.ACTIVE || e.status === TOKEN_STATUS.EXPIRED)
-                            && hasPermission(PERMISSIONS.TOKEN.UPDATE) ? (
+                            && hasPermission(PERMISSIONS.TOKEN.UPSERT) ? (
                             <Tooltip title="Refund token">
                                 <IconButton
                                     onClick={() => setRefundTarget(e)}

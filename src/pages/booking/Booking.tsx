@@ -118,7 +118,7 @@ function Booking() {
                                 <VisibilityIcon fontSize="small" />
                             </IconButton>
                         ) : null}
-                        {hasPermission(PERMISSIONS.BOOKING.UPDATE) && (
+                        {hasPermission(PERMISSIONS.BOOKING.UPSERT) && (
                             <IconButton component={NavLink} to={ROUTES.BOOKING.EDIT(e.uuid)} color="warning" size="small">
                                 <ModeEditIcon fontSize="small" />
                             </IconButton>

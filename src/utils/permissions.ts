@@ -1,14 +1,9 @@
-import {ROLE} from "./constants";
-import {GetUserPermissions, GetUserRole, GetAuthUser} from "../services/auth/auth.service";
+import {GetUserPermissions, GetAuthUser} from "../services/auth/auth.service";
 import {first} from "lodash";
 
-export function hasPermission(permission):boolean {
+export function hasPermission(permission:string):boolean {
     const permissions = GetUserPermissions()
     return permissions.includes('*') || permissions.includes(permission)
-}
-
-export function hasRole(role:ROLE):boolean {
-    return GetUserRole() === role
 }
 
 export function getAuthGym():string {

@@ -28,6 +28,8 @@ import DarkModeIcon from '@mui/icons-material/DarkMode';
 import { constants, ROUTES } from '../utils/constants';
 import { DRAWER_WIDTH } from './Sidebar';
 import { GlobalSearch } from './GlobalSearch';
+import { hasPermission } from '../utils/permissions';
+import { PERMISSIONS } from '../utils/constants';
 
 interface AppBarProps {
     open?: boolean;
@@ -171,7 +173,9 @@ function Header({
                                 <>
                                     <Divider sx={{ mb: 1 }} />
                                     <Box sx={{ px: 2, pb: 1 }}>
-                                        <Typography variant="subtitle2" gutterBottom>
+                                        { projects.length > 1 ?
+                                            <>
+                                            <Typography variant="subtitle2" gutterBottom>
                                             Project
                                         </Typography>
                                         <FormControl fullWidth size="small">
@@ -188,20 +192,26 @@ function Header({
                                                     </MenuItem>
                                                 ))}
                                             </Select>
+                                            <Divider sx={{ mb: 1 }} />
                                         </FormControl>
+                                            </> : <></>
+                                        }
                                     </Box>
                                 </>
                             )}
-                            <Divider sx={{ mb: 1 }} />
                             <Typography sx={{ px: 2 }} variant="subtitle2" gutterBottom>
                                 Manage account
                             </Typography>
-                            <MenuItem onClick={() => { handleCloseUserMenu(); navigate(ROUTES.SETTINGS); }}>
-                                <ListItemIcon>
-                                    <SettingsOutlinedIcon fontSize="small" />
-                                </ListItemIcon>
-                                <Typography sx={{ textAlign: 'center' }}>Settings</Typography>
-                            </MenuItem>
+                            {
+                                hasPermission(PERMISSIONS.SETTINGS.LIST) ?
+                                <MenuItem onClick={() => { handleCloseUserMenu(); navigate(ROUTES.SETTINGS); }}>
+                                    <ListItemIcon>
+                                        <SettingsOutlinedIcon fontSize="small" />
+                                    </ListItemIcon>
+                                    <Typography sx={{ textAlign: 'center' }}>Settings</Typography>
+                                </MenuItem> :
+                                <></>
+                            }
                             <MenuItem key="logout" onClick={handleLogout}>
                                 <ListItemIcon>
                                     <PowerSettingsNewOutlinedIcon fontSize="small" />

@@ -1,4 +1,4 @@
-import { apiUrl, constants, emptyListResponse, emptyMutationResponse } from '../utils/constants';
+import { apiUrl, constants, emptyMutationResponse } from '../utils/constants';
 import { GET, POST } from './api.service.wrapper';
 
 export type TokenStatus = 'ACTIVE' | 'EXPIRED' | 'CONVERTED' | 'REFUNDED';
@@ -29,7 +29,7 @@ export const GetTokens = async (
     params: { status?: TokenStatus } = {},
 ) => {
     const response: any = await GET(apiUrl.tokens, { projectUuid, page, perPage, ...params });
-    return response?.status ? response : emptyListResponse;
+    return response?.status ? response : {};
 };
 
 export const GetToken = async (uuid: string, projectUuid: string) => {
