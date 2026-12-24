@@ -15,6 +15,8 @@ import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
 import PageTitle from '../../components/PageTitle';
 import { BreadcrumbContext } from '../../hooks/BreadcrumbContext';
 import { ROUTES } from '../../utils/constants';
+import { hasPermission } from '../../utils/permissions';
+import { PERMISSIONS } from '../../utils/constants';
 
 export default function Report() {
     const breadcrumbContext: any = useContext(BreadcrumbContext);
@@ -30,6 +32,7 @@ export default function Report() {
             title: 'Recovery Report',
             description: 'Track monthly recovery from clients and follow up.',
             route: ROUTES.REPORTS.RECOVERY,
+            show: hasPermission(PERMISSIONS.REPORT.RECOVERY),
             icon: <AssessmentOutlinedIcon />,
             color: 'primary' as const,
         },
@@ -38,6 +41,7 @@ export default function Report() {
             title: 'Collection Report',
             description: 'View total amounts collected on a monthly, quarterly, and annual basis.',
             route: ROUTES.REPORTS.COLLECTION,
+            show: hasPermission(PERMISSIONS.REPORT.COLLECTION),
             icon: <AccountBalanceWalletOutlinedIcon />,
             color: 'success' as const,
         },
@@ -47,7 +51,7 @@ export default function Report() {
         <>
             <PageTitle title="Reports" />
             <Grid container spacing={2.5}>
-                {reportCards.map((report) => (
+                {reportCards.filter(report => report.show).map((report) => (
                     <Grid key={report.key} size={{ xs: 12, sm: 6, md: 4 }}>
                         <Card
                             sx={{

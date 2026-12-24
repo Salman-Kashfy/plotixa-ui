@@ -81,7 +81,7 @@ function App() {
                         <Route path={ROUTES.BOOKING.LIST} element={<DashboardLayoutRoute isAuth={true} component={Booking} permissionName={PERMISSIONS.BOOKING.LIST} />} />
                         <Route path={ROUTES.BOOKING.CREATE} element={<DashboardLayoutRoute isAuth={true} component={CreateBookingPage} permissionName={PERMISSIONS.BOOKING.UPSERT} />} />
                         <Route path={ROUTES.BOOKING.EDIT()} element={<DashboardLayoutRoute isAuth={true} component={EditBookingPage} permissionName={PERMISSIONS.BOOKING.UPSERT} />} />
-                        <Route path={ROUTES.REPORTS.REPORT} element={<DashboardLayoutRoute isAuth={true} component={Report} />} />
+                        <Route path={ROUTES.REPORTS.REPORT} element={<DashboardLayoutRoute isAuth={true} component={Report} permissionName={[PERMISSIONS.REPORT.RECOVERY, PERMISSIONS.REPORT.COLLECTION]} />} />
                         <Route path={ROUTES.REPORTS.RECOVERY} element={<DashboardLayoutRoute isAuth={true} component={RecoveryReport} permissionName={PERMISSIONS.REPORT.RECOVERY} />} />
                         <Route path={ROUTES.REPORTS.COLLECTION} element={<DashboardLayoutRoute isAuth={true} component={CollectionReport} permissionName={PERMISSIONS.REPORT.COLLECTION} />} />
                     </Routes>

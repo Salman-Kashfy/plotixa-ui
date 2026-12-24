@@ -1,9 +1,9 @@
 import {GetUserPermissions, GetAuthUser} from "../services/auth/auth.service";
 import {first} from "lodash";
 
-export function hasPermission(permission:string):boolean {
+export function hasPermission(permission: string | string[]): boolean {
     const permissions = GetUserPermissions()
-    return permissions.includes('*') || permissions.includes(permission)
+    return permissions.includes('*') || [permission].flat().some((p) => permissions.includes(p))
 }
 
 export function getAuthGym():string {

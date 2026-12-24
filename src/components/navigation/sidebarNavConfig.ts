@@ -29,7 +29,7 @@ export const sidebarNavItems: SidebarNavItem[] = [
     { key: 'customers', label: 'Customers', route: ROUTES.CUSTOMER.LIST, permission: PERMISSIONS.CUSTOMER.LIST, Icon: BadgeOutlinedIcon, bottomNav: true },
     { key: 'tokens', label: 'Tokens', route: ROUTES.TOKEN.LIST, permission: PERMISSIONS.TOKEN.LIST, Icon: ConfirmationNumberOutlinedIcon, bottomNav: true },
     { key: 'bookings', label: 'Bookings', route: ROUTES.BOOKING.LIST, permission: PERMISSIONS.BOOKING.LIST, Icon: BookmarkOutlinedIcon, bottomNav: true },
-    { key: 'reports', label: 'Reports', route: ROUTES.REPORTS.REPORT, Icon: InsightsIcon, bottomNav: false },
+    { key: 'reports', label: 'Reports', route: ROUTES.REPORTS.REPORT, Icon: InsightsIcon, bottomNav: false, permission: [PERMISSIONS.REPORT.RECOVERY, PERMISSIONS.REPORT.COLLECTION] },
 ];
 
 export const bottomNavMenuItem = {
