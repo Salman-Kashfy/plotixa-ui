@@ -46,6 +46,8 @@ export const apiUrl = {
     plotBlocks: '/plot-blocks',
     categories: '/categories',
     customers: '/customers',
+    users: '/users',
+    roles: '/roles',
     tokens: '/tokens',
     bookings: '/bookings',
     installments: '/installments',
@@ -113,6 +115,12 @@ export const ROUTES = {
     SUBSCRIPTION: {
         PAYMENT: '/subscription-payments',
     },
+    USER: {
+        LIST: '/users',
+        CREATE: '/users/create',
+        EDIT: ((id = null) => '/user/' + (id || ':id') + '/edit'),
+        VIEW: ((id = null) => '/user/' + (id || ':id')),
+    }
 }
 
 export const PERMISSIONS = {

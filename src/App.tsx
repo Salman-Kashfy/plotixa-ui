@@ -33,6 +33,8 @@ import EditBookingPage from "./pages/booking/EditBooking";
 import Report from './pages/reports/Report';
 import RecoveryReport from './pages/reports/Recovery';
 import CollectionReport from './pages/reports/Collection';
+import User from './pages/user/User';
+import CreateUser from './pages/user/CreateUser';
 
 // Supporting Components
 import PermissionDenied from "./components/PermissionDenied";
@@ -84,6 +86,8 @@ function App() {
                         <Route path={ROUTES.REPORTS.REPORT} element={<DashboardLayoutRoute isAuth={true} component={Report} permissionName={[PERMISSIONS.REPORT.RECOVERY, PERMISSIONS.REPORT.COLLECTION]} />} />
                         <Route path={ROUTES.REPORTS.RECOVERY} element={<DashboardLayoutRoute isAuth={true} component={RecoveryReport} permissionName={PERMISSIONS.REPORT.RECOVERY} />} />
                         <Route path={ROUTES.REPORTS.COLLECTION} element={<DashboardLayoutRoute isAuth={true} component={CollectionReport} permissionName={PERMISSIONS.REPORT.COLLECTION} />} />
+                        <Route path={ROUTES.USER.LIST} element={<DashboardLayoutRoute isAuth={true} component={User} permissionName={PERMISSIONS.USER.LIST} />} />
+                        <Route path={ROUTES.USER.CREATE} element={<DashboardLayoutRoute isAuth={true} component={CreateUser} permissionName={PERMISSIONS.USER.UPSERT} />} />
                     </Routes>
                 </Router>
             </ToastContext.Provider>

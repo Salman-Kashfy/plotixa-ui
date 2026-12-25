@@ -9,6 +9,7 @@ import MenuIcon from '@mui/icons-material/Menu';
 import { ROUTES, PERMISSIONS } from '../../utils/constants';
 import type { SvgIconComponent } from '@mui/icons-material';
 import InsightsIcon from '@mui/icons-material/Insights';
+import AccountCircleIcon from '@mui/icons-material/AccountCircle';
 
 export const DRAWER_WIDTH = 240;
 
@@ -16,7 +17,7 @@ export type SidebarNavItem = {
     key: string;
     label: string;
     route: string;
-    permission?: string;
+    permission?: string | string[];
     Icon: SvgIconComponent;
     bottomNav?: boolean;
 };
@@ -30,6 +31,7 @@ export const sidebarNavItems: SidebarNavItem[] = [
     { key: 'tokens', label: 'Tokens', route: ROUTES.TOKEN.LIST, permission: PERMISSIONS.TOKEN.LIST, Icon: ConfirmationNumberOutlinedIcon, bottomNav: true },
     { key: 'bookings', label: 'Bookings', route: ROUTES.BOOKING.LIST, permission: PERMISSIONS.BOOKING.LIST, Icon: BookmarkOutlinedIcon, bottomNav: true },
     { key: 'reports', label: 'Reports', route: ROUTES.REPORTS.REPORT, Icon: InsightsIcon, bottomNav: false, permission: [PERMISSIONS.REPORT.RECOVERY, PERMISSIONS.REPORT.COLLECTION] },
+    { key: 'users', label: 'Users', route: ROUTES.USER.LIST, Icon: AccountCircleIcon, bottomNav: false, permission: PERMISSIONS.USER.LIST },
 ];
 
 export const bottomNavMenuItem = {

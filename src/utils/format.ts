@@ -11,3 +11,7 @@ export const displayAmount = (currency: string, amount: number|string): string =
 
     return `${currency || ''} ${formattedAmount}`.trim();
 };
+
+export const displayPhone = (phoneCode: string, phoneNumber: string): string => {
+    return `(${phoneCode}) ${phoneNumber}`;
+};
