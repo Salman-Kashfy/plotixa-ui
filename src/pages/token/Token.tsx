@@ -227,11 +227,6 @@ function Token() {
                                         <TableSpinner loading={loading} colSpan={columns.length} rowCount={rows.length} />
                                         <NoRowsFound loading={loading} colSpan={columns.length} rowCount={rows.length} />
                                     </TableBody>
-                                    <TableFooter>
-                                        {loading ? (
-                                            <TableSpinner loading colSpan={columns.length} rowCount={rows.length} />
-                                        ) : null}
-                                    </TableFooter>
                                 </Table>
                             </TableContainer>
                         )}
