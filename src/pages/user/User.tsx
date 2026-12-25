@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState } from 'react';
+import { useCallback, useContext, useEffect, useState } from 'react';
 import {
     Box,
     Card,
@@ -16,25 +16,27 @@ import {
     useMediaQuery,
     useTheme,
 } from '@mui/material';
-import { AdminContext } from '../../hooks/AdminContext';
 import VisibilityIcon from '@mui/icons-material/Visibility';
+import EditIcon from '@mui/icons-material/Edit';
 import { NavLink } from 'react-router-dom';
+import { AdminContext } from '../../hooks/AdminContext';
+import { BreadcrumbContext } from '../../hooks/BreadcrumbContext';
 import PageTitle from '../../components/PageTitle';
 import TableSpinner from '../../components/TableSpinner';
-import { displayPhone } from "../../utils/format";
 import NoRowsFound from '../../components/NoRowsFound';
 import ListingCard from '../../components/ListingCard';
-import { BreadcrumbContext } from '../../hooks/BreadcrumbContext';
+import { displayPhone } from '../../utils/format';
 import { constants, PERMISSIONS, ROUTES } from '../../utils/constants';
 import { hasPermission } from '../../utils/permissions';
 import { GetUsers } from '../../services/user.service';
 
-export default function Report() {
+export default function Users() {
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('md'));
     const breadcrumbContext: any = useContext(BreadcrumbContext);
     const adminContext: any = useContext(AdminContext);
-    const projectUuid: string = adminContext.projectUuid || '';
+    const projectUuid: string = adminContext?.projectUuid || '';
+
     const [page, setPage] = useState(0);
     const [paging, setPaging] = useState({
         page: 1,
@@ -46,6 +48,8 @@ export default function Report() {
     const [rows, setRows] = useState<any[]>([]);
 
     const canViewUser = hasPermission(PERMISSIONS.USER.LIST);
+    const canEditUser = hasPermission(PERMISSIONS.USER.UPSERT);
+    const hasActions = canViewUser || canEditUser;
 
     const btn = {
         to: ROUTES.USER.CREATE,
@@ -58,68 +62,102 @@ export default function Report() {
         { id: 'phone', label: 'Phone', minWidth: 160 },
         { id: 'email', label: 'Email', minWidth: 200 },
         { id: 'role', label: 'Role', minWidth: 120 },
-        ...(canViewUser ? [{ id: 'actions', label: 'Actions', minWidth: 100 }] : []),
+        ...(hasActions ? [{ id: 'actions', label: 'Actions', minWidth: 100 }] : []),
     ];
 
     const handleChangePage = (_event: unknown, newPage: number) => setPage(newPage);
 
-    const fetchRows = () => {
-        if (!loading) setLoading(true);
+    const fetchRows = useCallback(() => {
+        setLoading(true);
 
         GetUsers({ page: page + 1 }, { projectUuid })
-            .then((response) => {
-                const list = Array.isArray(response) ? response : [];
+            .then((response: any) => {
+                const list = Array.isArray(response)
+                    ? response
+                    : Array.isArray(response?.list)
+                      ? response.list
+                      : [];
+
                 setRows(
                     list.map((u: any) => {
                         const fullName =
                             `${u.firstName || ''} ${u.lastName || ''}`.trim() ||
                             u.name ||
                             '—';
+                        const viewTo =
+                            typeof ROUTES.USER.VIEW === 'function'
+                                ? ROUTES.USER.VIEW(u.uuid)
+                                : `${u.uuid}`;
+                        const editTo =
+                            typeof ROUTES.USER.EDIT === 'function'
+                                ? ROUTES.USER.EDIT(u.uuid)
+                                : `${u.uuid}/edit`;
 
                         return {
+                            id: u.uuid,
                             uuid: u.uuid,
                             name: fullName,
                             phone: displayPhone(u.phoneCode, u.phoneNumber),
                             email: u.email || '—',
-                            status: u.role.displayName,
-                            role: u.role.displayName,
-                            actions: canViewUser ? (
+                            role: u.role?.displayName || '—',
+                            actions: hasActions ? (
                                 <Box sx={{ display: 'flex' }}>
-                                    <IconButton
-                                        component={NavLink}
-                                        to={ROUTES.USER.VIEW ? ROUTES.USER.VIEW(u.uuid) : `${u.uuid}`}
-                                        color="primary"
-                                        size="small"
-                                        aria-label="View user"
-                                    >
-                                        <VisibilityIcon fontSize="small" />
-                                    </IconButton>
+                                    {canViewUser && (
+                                        <IconButton
+                                            component={NavLink}
+                                            to={viewTo}
+                                            color="primary"
+                                            size="small"
+                                            aria-label="View user"
+                                        >
+                                            <VisibilityIcon fontSize="small" />
+                                        </IconButton>
+                                    )}
+                                    {canEditUser && (
+                                        <IconButton
+                                            component={NavLink}
+                                            to={editTo}
+                                            color="warning"
+                                            size="small"
+                                            aria-label="Edit user"
+                                        >
+                                            <EditIcon fontSize="small" />
+                                        </IconButton>
+                                    )}
                                 </Box>
                             ) : null,
                         };
                     })
                 );
 
-                setPaging({
-                    page: 1,
-                    perPage: list.length || constants.PER_PAGE,
-                    total: list.length,
-                    totalPages: 1,
-                });
+                setPaging(
+                    response?.pagination || {
+                        page: page + 1,
+                        perPage: constants.PER_PAGE,
+                        total: list.length,
+                        totalPages: list.length ? 1 : 0,
+                    }
+                );
                 setLoading(false);
-            }).catch((e) => {
-                console.log(e)
-                setLoading(false)
+            })
+            .catch((e) => {
+                console.error(e);
+                setRows([]);
+                setLoading(false);
             });
-    };
+    }, [page, projectUuid, canViewUser, canEditUser, hasActions]);
 
     useEffect(() => {
         breadcrumbContext.setBreadcrumb([{ name: 'Users' }]);
-    }, []);
+    }, [breadcrumbContext]);
+
+    useEffect(() => {
+        setPage(0);
+    }, [projectUuid]);
 
     useEffect(() => {
         fetchRows();
-    }, [page]);
+    }, [fetchRows]);
 
     return (
         <>
@@ -174,7 +212,7 @@ export default function Report() {
                         <TablePagination
                             component="div"
                             count={paging.total}
-                            rowsPerPage={paging.perPage}
+                            rowsPerPage={constants.PER_PAGE}
                             page={page}
                             onPageChange={handleChangePage}
                             rowsPerPageOptions={[]}

@@ -216,6 +216,11 @@ export enum PLOT_STATUS {
     SOLD = 'SOLD',
 }
 
+export enum USER_STATUS {
+    ACTIVE = 'ACTIVE',
+    INACTIVE = 'INACTIVE',
+}
+
 export const TENURE_OPTIONS = [
     { label: '6 Months',  value: 6  },
     { label: '1 Year',    value: 12 },

@@ -119,7 +119,7 @@ function UserForm({
     return (
         <form noValidate onSubmit={handleSubmit(onSubmit)}>
             <Card>
-                <ProgressBar formLoader={isBusy}>{null}</ProgressBar>
+                <ProgressBar formLoader={isBusy} />
                 <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
                     <Typography variant="h6" sx={{ mb: { xs: 2, sm: 3 } }}>
                         User Details
