@@ -1,5 +1,5 @@
 import { useContext, useEffect, useMemo, useState } from 'react';
-import { useParams } from 'react-router';
+import { useNavigate, useParams } from 'react-router';
 import { Alert } from '@mui/material';
 import { BreadcrumbContext } from '../../hooks/BreadcrumbContext';
 import { ToastContext } from '../../hooks/ToastContext';
@@ -10,6 +10,7 @@ import PageTitle from '../../components/PageTitle';
 import UserForm, { type UserFormValues } from './UserForm';
 
 function EditUser() {
+    const navigate = useNavigate();
     const breadcrumbContext: any = useContext(BreadcrumbContext);
     const toastContext: any = useContext(ToastContext);
     const adminContext: any = useContext(AdminContext);
@@ -42,33 +43,39 @@ function EditUser() {
         };
     }, [userData]);
 
+    const showToast = (severity: 'success' | 'error', message: string) => {
+        toastContext.setToastLoading?.(false);
+        toastContext.setToastSeverity(severity);
+        toastContext.setToastMessage(message);
+        toastContext.setToast(true);
+    };
+
     const onSubmit = (data: UserFormValues) => {
         if (userData?.status !== USER_STATUS.ACTIVE) {
-            toastContext.setToastSeverity('error');
-            toastContext.setToastMessage('Only active users can be updated.');
-            toastContext.setToast(true);
+            showToast('error', 'Only active users can be updated.');
             return;
         }
         setLoading(true);
-        UpdateUser(id!, data).then((response) => {
-            if (response.status) {
-                toastContext.setToastSeverity('success');
-                toastContext.setToastMessage('User updated successfully.');
-                toastContext.setToast(true);
-            } else {
-                toastContext.setToastSeverity('error');
-                toastContext.setToastMessage(response.message || response.errorMessage || 'Unable to update user.');
-                toastContext.setToast(true);
-            }
-            setLoading(false);
-        }).catch((error) => {
-            toastContext.setToastSeverity('error');
-            toastContext.setToastMessage(
-                error?.response?.data?.message || error?.message || 'Unable to update user.',
-            );
-            toastContext.setToast(true);
-            setLoading(false);
-        });
+        UpdateUser(id!, data)
+            .then((response) => {
+                setLoading(false);
+                if (response.status) {
+                    showToast('success', 'User updated successfully.');
+                    navigate(ROUTES.USER.LIST);
+                } else {
+                    showToast(
+                        'error',
+                        response.message || response.errorMessage || 'Unable to update user.'
+                    );
+                }
+            })
+            .catch((error) => {
+                setLoading(false);
+                showToast(
+                    'error',
+                    error?.response?.data?.message || error?.message || 'Unable to update user.'
+                );
+            });
     };
 
     useEffect(() => {
@@ -96,11 +103,7 @@ function EditUser() {
                 setFormLoader(false);
             })
             .catch((error) => {
-                toastContext.setToastSeverity('error');
-                toastContext.setToastMessage(
-                    error?.response?.data?.message || 'Unable to load user.'
-                );
-                toastContext.setToast(true);
+                showToast('error', error?.response?.data?.message || 'Unable to load user.');
                 setFormLoader(false);
             });
     }, [id, adminContext.projectUuid]);
