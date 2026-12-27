@@ -40,6 +40,7 @@ export const apiUrl = {
     expenses: '/expenses',
     expenseTypes: '/expense-types',
     plc: '/plc',
+    subscriptions: '/subscriptions',
     settings: '/settings',
     plots: '/plots',
     blocks: '/blocks',
@@ -113,7 +114,9 @@ export const ROUTES = {
         VIEW: ((invoiceNo: string | null = null, customerUuid: string | null = null) => '/customer/' + (customerUuid || ':customerUuid')+ '?tab=payments&invoiceNo=' + (invoiceNo || ':invoiceNo')),
     },
     SUBSCRIPTION: {
-        PAYMENT: '/subscription-payments',
+        VIEW: '/subscription',
+        BILLING: '/billing',
+        PENDING_PAYMENTS: '/pending-payments',
     },
     USER: {
         LIST: '/users',
@@ -192,14 +195,14 @@ export const PERMISSIONS = {
         RECOVERY: 'reports:recovery',
         COLLECTION: 'reports:collection',
     },
-    SUBSCRIPTION: {
-        LIST: 'subscription:view',
-        BILLING: 'subscription:purchase',
-        PAYMENT: 'subscription:payment', // For Super Admin use ONLY
-    },
     SETTINGS: {
         LIST: 'settings:view',
         UPSERT: 'settings:upsert',
+    },
+    SUBSCRIPTION: {
+        VIEW: 'subscription:view',
+        PAY: 'subscription:pay',
+        PENDING_PAYMENT: 'subscription:pending_payment'
     }
 };
 

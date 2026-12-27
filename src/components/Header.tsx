@@ -114,6 +114,8 @@ function Header({
             });
     }
 
+    const canViewSubscription = hasPermission(PERMISSIONS.SUBSCRIPTION.VIEW);
+
     return (
         <AppBar position="fixed" open={open} isMobile={isMobile} elevation={0} variant="outlined">
             <Toolbar>
@@ -202,6 +204,16 @@ function Header({
                             <Typography sx={{ px: 2 }} variant="subtitle2" gutterBottom>
                                 Manage account
                             </Typography>
+                            {
+                                canViewSubscription ?
+                                <MenuItem onClick={() => { handleCloseUserMenu(); navigate(ROUTES.SUBSCRIPTION.VIEW); }}>
+                                    <ListItemIcon>
+                                        <SettingsOutlinedIcon fontSize="small" />
+                                    </ListItemIcon>
+                                    <Typography sx={{ textAlign: 'center' }}>Subscription</Typography>
+                                </MenuItem> :
+                                <></>
+                            }
                             {
                                 hasPermission(PERMISSIONS.SETTINGS.LIST) ?
                                 <MenuItem onClick={() => { handleCloseUserMenu(); navigate(ROUTES.SETTINGS); }}>

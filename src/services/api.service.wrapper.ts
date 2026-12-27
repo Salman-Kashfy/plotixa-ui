@@ -97,6 +97,34 @@ export const PUT = async (url, data = null, config = {}) => {
     }
 };
 
+
+export const PATCH = async (url, data = null, config = {}) => {
+    if (constants.FAKE_RESPONSE) return getFakeResponse(url);
+    try {
+        const res = await api.patch(url, data, { ...config, withCredentials: true } as AxiosRequestConfig);
+        return res?.data;
+    } catch (e) {
+        if (e?.response?.status === 401) {
+            try {
+                const refreshRes = await api.post(SetBaseUrl() + apiUrl.refreshToken, {}, { ...config, withCredentials: true } as AxiosRequestConfig);
+                if (refreshRes?.data.status) {
+                    SetToken(refreshRes?.data.data.token);
+                    const retryRes = await api.patch(url, data, { ...config, withCredentials: true } as AxiosRequestConfig);
+                    return retryRes?.data;
+                }
+            } catch (refreshError) {
+                if (refreshError?.response?.status === 401) {
+                    await EmptyLocalStorage();
+                    window.location.href = constants.APP_URL;
+                }
+                throw refreshError;
+            }
+        }
+        if (e?.response?.data) return e.response.data;
+        throw e;
+    }
+};
+
 export const GET = async (url: string, params: Record<string, unknown> = {}, config: AxiosRequestConfig = {}) => {
     if (constants.FAKE_RESPONSE) return getFakeResponse(url);
     try {

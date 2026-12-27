@@ -36,6 +36,8 @@ import CollectionReport from './pages/reports/Collection';
 import User from './pages/user/User';
 import CreateUser from './pages/user/CreateUser';
 import EditUser from './pages/user/EditUser';
+import Subscription from './pages/subscription/Subscription';
+import PendingPayments from './pages/subscription/PendingPayments';
 
 // Supporting Components
 import PermissionDenied from "./components/PermissionDenied";
@@ -90,6 +92,8 @@ function App() {
                         <Route path={ROUTES.USER.LIST} element={<DashboardLayoutRoute isAuth={true} component={User} permissionName={PERMISSIONS.USER.LIST} />} />
                         <Route path={ROUTES.USER.CREATE} element={<DashboardLayoutRoute isAuth={true} component={CreateUser} permissionName={PERMISSIONS.USER.UPSERT} />} />
                         <Route path={ROUTES.USER.EDIT()} element={<DashboardLayoutRoute isAuth={true} component={EditUser} permissionName={PERMISSIONS.USER.UPSERT} />} />
+                        <Route path={ROUTES.SUBSCRIPTION.VIEW} element={<DashboardLayoutRoute isAuth={true} component={Subscription} permissionName={PERMISSIONS.SUBSCRIPTION.VIEW} />} />
+                        <Route path={ROUTES.SUBSCRIPTION.PENDING_PAYMENTS} element={<DashboardLayoutRoute isAuth={true} component={PendingPayments} permissionName={PERMISSIONS.SUBSCRIPTION.PENDING_PAYMENT} />} />
                     </Routes>
                 </Router>
             </ToastContext.Provider>
