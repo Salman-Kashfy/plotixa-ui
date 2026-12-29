@@ -70,7 +70,7 @@ function Subscription() {
         const { action, row } = dialog;
         const body = { projectUuid: row.projectUuid, planPriceUuid };
         setSaving(true);
-        const request = action === 'change' ? ChangePlan(row.subscription.uuid, planPriceUuid)
+        const request = action === 'change' ? ChangePlan(row.subscription.uuid, planPriceUuid, row.projectUuid)
             : action === 'upgrade' ? UpgradeTrial(body)
                 : action === 'trial' ? StartTrial(body) : Subscribe(body);
         request.then((res) => finish(res, action === 'change' ? 'Plan changes at next renewal.'
@@ -155,6 +155,7 @@ function Subscription() {
                         <PlanSelect
                             currency={dialog.row.currency}
                             value={planPriceUuid}
+                            row={dialog.row}
                             onChange={setPlanPriceUuid}
                             subscriptionUuid={dialog.action === 'change' ? dialog.row.subscription.uuid : undefined}
                             trialOnly={dialog.action === 'trial'}
@@ -193,7 +194,7 @@ function Subscription() {
                 dialogBtnLabel="Cancel subscription"
                 onSubmit={() => {
                     setSaving(true);
-                    CancelSubscription(cancelRow.subscription.uuid).then((res) => finish(res, 'Subscription cancelled.'));
+                    CancelSubscription(cancelRow.subscription.uuid, cancelRow.projectUuid).then((res) => finish(res, 'Subscription cancelled.'));
                 }}
             />
         </>

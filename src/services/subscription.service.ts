@@ -6,11 +6,11 @@ export const GetPlans = async () => {
     return response?.status ? response.data : [];
 };
 
-export const GetEstimate = async (planPriceUuid: string, subscriptionUuid?: string) => {
+export const GetEstimate = async (planPriceUuid: string, projectUuid: string, subscriptionUuid?: string) => {
     const url = subscriptionUuid
         ? `${apiUrl.subscriptions}/${subscriptionUuid}/estimate`
         : `${apiUrl.subscriptions}/estimate`;
-    const response: any = await GET(url, { planPriceUuid });
+    const response: any = await GET(url, { planPriceUuid, projectUuid });
     return response?.status ? response.data : null;
 };
 
@@ -65,13 +65,13 @@ export const UpgradeTrial = async (data: { projectUuid: string; planPriceUuid: s
     return response || emptyMutationResponse;
 };
 
-export const ChangePlan = async (uuid: string, planPriceUuid: string) => {
-    const response: any = await PATCH(`${apiUrl.subscriptions}/${uuid}/plan`, { planPriceUuid } as any);
+export const ChangePlan = async (uuid: string, planPriceUuid: string, projectUuid: string) => {
+    const response: any = await PATCH(`${apiUrl.subscriptions}/${uuid}/plan`, { planPriceUuid, projectUuid } as any);
     return response || emptyMutationResponse;
 };
 
-export const CancelSubscription = async (uuid: string) => {
-    const response: any = await DELETE(`${apiUrl.subscriptions}/${uuid}`, {});
+export const CancelSubscription = async (uuid: string, projectUuid:string) => {
+    const response: any = await DELETE(`${apiUrl.subscriptions}/${uuid}`, {projectUuid});
     return response || emptyMutationResponse;
 };
 

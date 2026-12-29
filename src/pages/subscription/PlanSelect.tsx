@@ -8,9 +8,10 @@ interface Props {
     onChange: (planPriceUuid: string) => void;
     subscriptionUuid?: string;
     trialOnly?: boolean;
+    row: any;
 }
 
-function PlanSelect({ currency, value, onChange, subscriptionUuid, trialOnly }: Props) {
+function PlanSelect({ currency, value, onChange, subscriptionUuid, trialOnly, row }: Props) {
     const [prices, setPrices] = useState<any[]>([]);
     const [estimate, setEstimate] = useState<any>(null);
 
@@ -24,7 +25,8 @@ function PlanSelect({ currency, value, onChange, subscriptionUuid, trialOnly }: 
         setEstimate(null);
         if (!value || trialOnly) return;
         let stale = false;
-        GetEstimate(value, subscriptionUuid).then((res) => !stale && setEstimate(res.data));
+        const projectUuid = row.projectUuid
+        GetEstimate(value, projectUuid, subscriptionUuid).then((res) => !stale && setEstimate(res));
         return () => { stale = true; };
     }, [value, subscriptionUuid, trialOnly]);
 
