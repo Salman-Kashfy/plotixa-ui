@@ -79,3 +79,12 @@ export const MarkInvoicePaid = async (uuid: string, paymentReference: string) =>
     const response: any = await PATCH(`${apiUrl.subscriptions}/invoices/${uuid}/paid`, { paymentReference } as any);
     return response || emptyMutationResponse;
 };
+
+export const HasAnActiveSubscription = (projects: any[] = []) =>
+    projects.some(
+        (project) =>
+            Array.isArray(project?.subscription) &&
+            project.subscription.some(
+                (sub: any) => String(sub?.status || '').toUpperCase() === 'ACTIVE',
+            ),
+    );

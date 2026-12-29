@@ -18,19 +18,19 @@ import { lightTheme, darkTheme } from '../utils/theme';
 import { hasPermission } from '../utils/permissions';
 import { BreadcrumbContext } from '../hooks/BreadcrumbContext';
 import {ToastContext} from '../hooks/ToastContext';
-import { GetToken } from '../services/auth/auth.service'
+import { GetToken, GetUserRole } from '../services/auth/auth.service'
 import PermissionDenied from '../components/PermissionDenied'
-import * as React from "react";
 import Toast from "../components/Toast";
-import {AdminContext} from "../hooks/AdminContext";
+import { HasAnActiveSubscription } from '../services/subscription.service'
+import { GetUserProjects } from '../services/projects.service'
+import { Roles } from '../common/enums';
 
 const drawerWidth = DRAWER_WIDTH
 
 function DashboardLayout({ children, isDarkMode, handleThemeChange }) {
     const theme = useTheme();
     const isMobileNav = useMediaQuery(theme.breakpoints.down('lg'));
-    const toastContext:any = useContext(ToastContext)
-    const adminContext = useContext(AdminContext)
+    const toastContext:any = useContext(ToastContext)    
     const [open, setOpen] = useState(JSON.parse(localStorage.getItem('DOC_SIDEBAR')) === null ? true : JSON.parse(localStorage.getItem('DOC_SIDEBAR')) );
     const [mobileNavOpen, setMobileNavOpen] = useState(false);
     const [breadcrumb, setBreadcrumb] = useState([]);
@@ -114,9 +114,6 @@ function DashboardLayout({ children, isDarkMode, handleThemeChange }) {
 }
 
 const DashboardLayoutRoute = ({ isAuth, component: Component, permissionName }) => {
-    const navigate = useNavigate()
-    const location = useLocation();
-    const adminContext = useContext(AdminContext)
     isAuth = Boolean(GetToken());
     let permission
     if(permissionName){
@@ -130,6 +127,14 @@ const DashboardLayoutRoute = ({ isAuth, component: Component, permissionName }) 
         setIsDarkMode(_isDarkMode);
     }
 
+    const location = useLocation();
+    if(location.pathname !== ROUTES.SUBSCRIPTION.VIEW && GetUserRole() !== Roles.SUPER_ADMIN){
+        const projects = GetUserProjects();
+        if(!HasAnActiveSubscription(projects)){
+            return <Navigate to={ROUTES.SUBSCRIPTION.VIEW} />;
+        }
+        
+    }
 
     return (
         <>

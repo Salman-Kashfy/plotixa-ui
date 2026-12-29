@@ -19,7 +19,7 @@ import {
     InputLabel,
 } from '@mui/material';
 import MenuIcon from '@mui/icons-material/Menu';
-import { useContext, useState } from 'react';
+import { useContext, useEffect, useMemo, useState } from 'react';
 import PowerSettingsNewOutlinedIcon from '@mui/icons-material/PowerSettingsNewOutlined';
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
 import { styled } from '@mui/material/styles';
@@ -30,6 +30,7 @@ import { DRAWER_WIDTH } from './Sidebar';
 import { GlobalSearch } from './GlobalSearch';
 import { hasPermission } from '../utils/permissions';
 import { PERMISSIONS } from '../utils/constants';
+import { Roles, RolesLabel } from '../common/enums'
 
 interface AppBarProps {
     open?: boolean;
@@ -72,6 +73,10 @@ type HeaderProps = {
     isMobile?: boolean;
 };
 
+const hasActiveSubscription = (project: any) =>
+    Array.isArray(project?.subscription) &&
+    project.subscription.some((sub: any) => String(sub?.status || '').toUpperCase() === 'ACTIVE');
+
 function Header({
     open,
     handleDrawerOpen,
@@ -83,7 +88,33 @@ function Header({
     const navigate = useNavigate();
     const [anchorElUser, setAnchorElUser] = useState<null | HTMLElement>(null);
     const projects = adminContext.projects || [];
-    const [selectedProjectUuid, setSelectedProjectUuid] = useState<string>(adminContext.projectUuid || adminContext.admin.defaultProjectUuid || '');
+    const activeProjects = useMemo(
+        () => projects.filter(hasActiveSubscription),
+        [projects],
+    );
+    const hasAnyActiveProject = activeProjects.length > 0;
+
+    const initialProjectUuid =
+        adminContext.projectUuid || adminContext.admin?.defaultProjectUuid || '';
+    const [selectedProjectUuid, setSelectedProjectUuid] = useState<string>(initialProjectUuid);
+
+    useEffect(() => {
+        if (!hasAnyActiveProject) {
+            if (selectedProjectUuid) setSelectedProjectUuid('');
+            return;
+        }
+        const isCurrentActive = activeProjects.some((p: any) => p.uuid === selectedProjectUuid);
+        if (!isCurrentActive) {
+            setSelectedProjectUuid(activeProjects[0].uuid);
+        }
+    }, [activeProjects, hasAnyActiveProject, selectedProjectUuid]);
+
+    const selectValue = useMemo(() => {
+        const isValid = projects.some(
+            (p: any) => p.uuid === selectedProjectUuid && hasActiveSubscription(p),
+        );
+        return isValid ? selectedProjectUuid : '';
+    }, [projects, selectedProjectUuid]);
 
     const handleProjectChange = (uuid: string) => {
         setSelectedProjectUuid(uuid);
@@ -99,6 +130,11 @@ function Header({
 
     const handleOpenUserMenu = (event: React.MouseEvent<HTMLElement>) => {
         setAnchorElUser(event.currentTarget);
+    };
+
+    const handleSubscriptionClick = () => {
+        handleCloseUserMenu();
+        navigate(hasAnyActiveProject ? ROUTES.SUBSCRIPTION.VIEW : ROUTES.SUBSCRIPTION.BILLING);
     };
 
     async function handleLogout() {
@@ -129,17 +165,28 @@ function Header({
                 )}
                 <Box sx={{ flexGrow: 1 }} />
                 <Box sx={{ flexGrow: 0, ml: 'auto', display: 'flex', alignItems: 'center' }}>
-                    <Box >
+                    <Box>
                         <GlobalSearch />
                     </Box>
                     <Tooltip title="Toggle theme">
                         <IconButton onClick={handleThemeChange} aria-label="change-mode">
-                            {isDarkMode ? <LightModeOutlinedIcon color="warning" /> : <DarkModeIcon color="primary" />}
+                            {isDarkMode ? (
+                                <LightModeOutlinedIcon color="warning" />
+                            ) : (
+                                <DarkModeIcon color="primary" />
+                            )}
                         </IconButton>
                     </Tooltip>
                     <Tooltip title="Your profile and settings">
                         <IconButton onClick={handleOpenUserMenu}>
-                            <Avatar sx={{ bgcolor: isDarkMode ? 'grey' : 'black', width: 35, height: 35, fontSize: 15 }}>
+                            <Avatar
+                                sx={{
+                                    bgcolor: isDarkMode ? 'grey' : 'black',
+                                    width: 35,
+                                    height: 35,
+                                    fontSize: 15,
+                                }}
+                            >
                                 {adminContext.admin.firstName.charAt(0)}
                             </Avatar>
                         </IconButton>
@@ -160,13 +207,22 @@ function Header({
                                     Account
                                 </Typography>
                                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                                    <Avatar sx={{ bgcolor: isDarkMode ? 'grey' : 'black', width: 45, height: 45, fontSize: 20 }}>
+                                    <Avatar
+                                        sx={{
+                                            bgcolor: isDarkMode ? 'grey' : 'black',
+                                            width: 45,
+                                            height: 45,
+                                            fontSize: 20,
+                                        }}
+                                    >
                                         {adminContext.admin.firstName.charAt(0)}
                                     </Avatar>
                                     <Box sx={{ ml: 1, textAlign: 'left', pr: 1 }}>
-                                        <Typography variant="body1">{adminContext.admin.firstName}</Typography>
+                                        <Typography variant="body1">
+                                            {adminContext.admin.firstName}
+                                        </Typography>
                                         <Typography variant="body2" textTransform="capitalize">
-                                            {adminContext.admin.role.name}
+                                            {RolesLabel[adminContext.admin.role.name as Roles]}
                                         </Typography>
                                     </Box>
                                 </Box>
@@ -175,55 +231,70 @@ function Header({
                                 <>
                                     <Divider sx={{ mb: 1 }} />
                                     <Box sx={{ px: 2, pb: 1 }}>
-                                        { projects.length > 1 ?
-                                            <>
-                                            <Typography variant="subtitle2" gutterBottom>
+                                        <Typography variant="subtitle2" gutterBottom>
                                             Project
                                         </Typography>
                                         <FormControl fullWidth size="small">
-                                            <InputLabel id="project-select-label">Select project</InputLabel>
+                                            <InputLabel id="project-select-label">
+                                                Select project
+                                            </InputLabel>
                                             <Select
                                                 labelId="project-select-label"
-                                                value={selectedProjectUuid}
+                                                value={selectValue}
                                                 label="Select project"
                                                 onChange={(e) => handleProjectChange(e.target.value)}
                                             >
-                                                {projects.map((project: any) => (
-                                                    <MenuItem key={project.uuid} value={project.uuid}>
-                                                        {project.name}
-                                                    </MenuItem>
-                                                ))}
+                                                {projects.map((project: any) => {
+                                                    const isActive = hasActiveSubscription(project);
+                                                    return (
+                                                        <MenuItem
+                                                            key={project.uuid}
+                                                            value={project.uuid}
+                                                            disabled={!isActive}
+                                                        >
+                                                            {project.name}
+                                                        </MenuItem>
+                                                    );
+                                                })}
                                             </Select>
-                                            <Divider sx={{ mb: 1 }} />
                                         </FormControl>
-                                            </> : <></>
-                                        }
                                     </Box>
+                                    <Divider sx={{ mb: 1 }} />
                                 </>
                             )}
                             <Typography sx={{ px: 2 }} variant="subtitle2" gutterBottom>
                                 Manage account
                             </Typography>
-                            {
-                                canViewSubscription ?
-                                <MenuItem onClick={() => { handleCloseUserMenu(); navigate(ROUTES.SUBSCRIPTION.VIEW); }}>
+                            {canViewSubscription ? (
+                                <MenuItem onClick={() => {
+                                        handleCloseUserMenu();
+                                        navigate(ROUTES.SUBSCRIPTION.VIEW);
+                                    }}>
                                     <ListItemIcon>
                                         <SettingsOutlinedIcon fontSize="small" />
                                     </ListItemIcon>
-                                    <Typography sx={{ textAlign: 'center' }}>Subscription</Typography>
-                                </MenuItem> :
+                                    <Typography sx={{ textAlign: 'center' }}>
+                                        Subscription
+                                    </Typography>
+                                </MenuItem>
+                            ) : (
                                 <></>
-                            }
-                            {
-                                hasPermission(PERMISSIONS.SETTINGS.LIST) ?
-                                <MenuItem onClick={() => { handleCloseUserMenu(); navigate(ROUTES.SETTINGS); }}>
+                            )}
+                            {hasPermission(PERMISSIONS.SETTINGS.LIST) ? (
+                                <MenuItem
+                                    onClick={() => {
+                                        handleCloseUserMenu();
+                                        navigate(ROUTES.SETTINGS);
+                                    }}
+                                >
                                     <ListItemIcon>
                                         <SettingsOutlinedIcon fontSize="small" />
                                     </ListItemIcon>
                                     <Typography sx={{ textAlign: 'center' }}>Settings</Typography>
-                                </MenuItem> :
+                                </MenuItem>
+                            ) : (
                                 <></>
-                            }
+                            )}
                             <MenuItem key="logout" onClick={handleLogout}>
                                 <ListItemIcon>
                                     <PowerSettingsNewOutlinedIcon fontSize="small" />

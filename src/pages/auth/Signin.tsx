@@ -11,6 +11,7 @@ import {AdminLogin, UserPermissions} from "../../services/auth/auth.service";
 import {GetProjects} from "../../services/projects.service";
 import {ROUTES, constants} from "../../utils/constants";
 import FormInput from "../../components/FormInput";
+import { HasAnActiveSubscription } from '../../services/subscription.service';
 
 function Signin() {
     const adminContext: any = useContext(AdminContext)
@@ -51,16 +52,11 @@ function Signin() {
                         localStorage.setItem(constants.PROJECT_UUID, projectUuid)
                         adminContext.setProjectUuid(projectUuid)
                     }
-                     navigate(ROUTES.DASHBOARD)
-                    // if (permissionsResponse.status) {
-                    //     if(permissionsResponse.data.user?.subscriptionStatus === SUBSCRIPTION_STATUS.EXPIRED){
-                    //         navigate(ROUTES.SUBSCRIPTION.BILLING)
-                    //     }else{
-                    //         navigate(ROUTES.DASHBOARD)
-                    //     }
-                    // } else {
-                    //     setErrorMessage('Permission denied!')
-                    // }
+                    if (!HasAnActiveSubscription(projectsResponse.data)) {
+                        navigate(ROUTES.SUBSCRIPTION.VIEW)
+                        return
+                    }
+                    navigate(ROUTES.DASHBOARD)
                 }).catch((error) => {
                     setLoading(false)
                     console.log(error)

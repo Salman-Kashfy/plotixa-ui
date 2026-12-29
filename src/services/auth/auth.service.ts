@@ -83,5 +83,5 @@ export const EmptyLocalStorage = async () => {
 export const GetUserRole = () => {
     const user = GetAuthUser();
     if(!user?.role) return false
-    return user?.role.name.toLowerCase();
+    return user?.role.name
 }
