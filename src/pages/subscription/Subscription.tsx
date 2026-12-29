@@ -1,8 +1,24 @@
 import { useContext, useEffect, useState } from 'react';
 import {
-    Button, Card, CardContent, Chip, Dialog, DialogActions, DialogContent, DialogTitle,
-    Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
+    Button,
+    Card,
+    CardContent,
+    Chip,
+    Dialog,
+    DialogActions,
+    DialogContent,
+    DialogTitle,
+    IconButton,
+    Stack,
+    Table,
+    TableBody,
+    TableCell,
+    TableContainer,
+    TableHead,
+    TableRow,
+    Tooltip,
 } from '@mui/material';
+import SwapHorizIcon from '@mui/icons-material/SwapHoriz';
 import { BreadcrumbContext } from '../../hooks/BreadcrumbContext';
 import { ToastContext } from '../../hooks/ToastContext';
 import PageTitle from '../../components/PageTitle';
@@ -11,13 +27,50 @@ import NoRowsFound from '../../components/NoRowsFound';
 import AppDialog from '../../components/AppDialog';
 import PlanSelect from './PlanSelect';
 import {
-    GetSubscriptions, GetInvoices, Subscribe, StartTrial, UpgradeTrial, ChangePlan, CancelSubscription, GetDeveloperId,
+    GetSubscriptions,
+    GetInvoices,
+    Subscribe,
+    StartTrial,
+    UpgradeTrial,
+    ChangePlan,
+    CancelSubscription,
+    GetDeveloperId,
 } from '../../services/subscription.service';
 
 type Action = 'subscribe' | 'trial' | 'upgrade' | 'change';
 
 const TITLES: Record<Action, string> = {
-    subscribe: 'Subscribe', trial: 'Start trial', upgrade: 'Upgrade from trial', change: 'Change plan',
+    subscribe: 'Subscribe',
+    trial: 'Start trial',
+    upgrade: 'Upgrade from trial',
+    change: 'Change plan',
+};
+
+const formatDate = (dateStr?: string | null) => {
+    if (!dateStr) return '—';
+    const d = new Date(`${dateStr}T00:00:00+05:00`);
+    if (Number.isNaN(d.getTime())) return dateStr;
+    return new Intl.DateTimeFormat('en-US', {
+        timeZone: 'Asia/Karachi',
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+    }).format(d);
+};
+
+const statusChipColor = (status: string, cancelAtPeriodEnd?: boolean) => {
+    if (cancelAtPeriodEnd) return 'warning' as const;
+    switch (status) {
+        case 'active':
+            return 'success' as const;
+        case 'pending':
+        case 'trial':
+            return 'info' as const;
+        case 'past_due':
+            return 'error' as const;
+        default:
+            return 'default' as const;
+    }
 };
 
 function Subscription() {
@@ -54,7 +107,10 @@ function Subscription() {
         fetchRows();
     }, []);
 
-    const open = (action: Action, row: any) => { setPlanPriceUuid(''); setDialog({ action, row }); };
+    const open = (action: Action, row: any) => {
+        setPlanPriceUuid('');
+        setDialog({ action, row });
+    };
 
     const finish = (res: any, message: string) => {
         setSaving(false);
@@ -70,26 +126,44 @@ function Subscription() {
         const { action, row } = dialog;
         const body = { projectUuid: row.projectUuid, planPriceUuid };
         setSaving(true);
-        const request = action === 'change' ? ChangePlan(row.subscription.uuid, planPriceUuid, row.projectUuid)
-            : action === 'upgrade' ? UpgradeTrial(body)
-                : action === 'trial' ? StartTrial(body) : Subscribe(body);
-        request.then((res) => finish(res, action === 'change' ? 'Plan changes at next renewal.'
-            : action === 'trial' ? 'Trial started.' : 'Invoice created. Access starts after payment.'));
+        const request =
+            action === 'change'
+                ? ChangePlan(row.subscription.uuid, planPriceUuid, row.projectUuid)
+                : action === 'upgrade'
+                  ? UpgradeTrial(body)
+                  : action === 'trial'
+                    ? StartTrial(body)
+                    : Subscribe(body);
+        request.then((res) =>
+            finish(
+                res,
+                action === 'change'
+                    ? 'Plan changes at next renewal.'
+                    : action === 'trial'
+                      ? 'Trial started.'
+                      : 'Invoice created. Access starts after payment.',
+            ),
+        );
     };
 
     const today = new Date().toLocaleDateString('en-CA');
 
-    const handleInvoices = (uuid: string) => GetInvoices(uuid, developerUuid).then((res: any) => setInvoices(res || []));
+    const handleInvoices = (uuid: string) =>
+        GetInvoices(uuid, developerUuid).then((res: any) => setInvoices(res || []));
 
     const cancelMessage = () => {
         const sub = cancelRow?.subscription;
         const status = sub?.status?.toLowerCase();
-        if (status === 'active') return `No further renewals. Access continues until ${sub.paidUntil}.`;
+        if (status === 'active') {
+            return `No further renewals. Access continues until ${formatDate(sub.paidUntil)}.`;
+        }
         if (status === 'trial') return 'Your trial ends immediately and cannot be restarted.';
         return 'This ends the subscription immediately.';
     };
 
-    const columns = ['Project', 'Plan', 'Status', 'Paid until', 'Due', 'Actions'];
+    const columns = ['Project', 'Plan', 'Status', 'Paid until', 'Pending payment', 'Actions'];
+    const currentPlanPriceUuid = dialog?.row?.subscription?.price?.uuid;
+    const isSameAsCurrent = !!currentPlanPriceUuid && planPriceUuid === currentPlanPriceUuid;
 
     return (
         <>
@@ -97,43 +171,119 @@ function Subscription() {
             <Card>
                 <CardContent sx={{ p: 3 }}>
                     <TableContainer>
-                        <Table sx={{ minWidth: 700 }}>
+                        <Table sx={{ minWidth: 780 }}>
                             <TableHead>
-                                <TableRow>{columns.map((c) => <TableCell key={c}>{c}</TableCell>)}</TableRow>
+                                <TableRow>
+                                    {columns.map((c) => (
+                                        <TableCell key={c}>
+                                            <strong>{c}</strong>
+                                        </TableCell>
+                                    ))}
+                                </TableRow>
                             </TableHead>
                             <TableBody>
                                 {rows.map((row) => {
                                     const sub = row.subscription;
                                     const due = sub?.pendingInvoice;
-                                    const status: string = sub?.status?.toLowerCase() || '';
+                                    const rawStatus: string = sub?.status || '';
+                                    const status = rawStatus.toLowerCase();
                                     const expired = status === 'trial' && sub.paidUntil <= today;
-                                    const label = !sub ? 'not subscribed'
-                                        : sub.cancelAtPeriodEnd ? 'cancelling'
-                                            : expired ? 'trial expired' : status.replace('_', ' ');
+                                    const statusText = !sub
+                                        ? 'NOT SUBSCRIBED'
+                                        : sub.cancelAtPeriodEnd
+                                          ? 'CANCELLING'
+                                          : rawStatus.toUpperCase();
+
                                     return (
                                         <TableRow hover key={row.projectUuid}>
                                             <TableCell>{row.projectName}</TableCell>
-                                            <TableCell>{sub ? `${sub.price.planName} (${sub.price.billingCycle})` : '—'}</TableCell>
                                             <TableCell>
-                                                <Chip size="small" label={label} color={expired ? 'error' : 'default'} />
+                                                {sub ? (
+                                                    <Stack direction="row" spacing={1} alignItems="center">
+                                                        <span>
+                                                            {sub.price.planName} ({sub.price.billingCycle})
+                                                        </span>
+                                                       
+                                                    </Stack>
+                                                ) : (
+                                                    '—'
+                                                )}
                                             </TableCell>
-                                            <TableCell>{sub?.paidUntil || '—'}</TableCell>
-                                            <TableCell>{due ? `${due.currency} ${Number(due.amount).toLocaleString()}` : '—'}</TableCell>
                                             <TableCell>
-                                                <Stack direction="row" spacing={1}>
-                                                    {!sub && <Button size="small" onClick={() => open('subscribe', row)}>Subscribe</Button>}
-                                                    {!sub && !trialUsed && <Button size="small" onClick={() => open('trial', row)}>Free trial</Button>}
-                                                    {status === 'trial' && (
-                                                        <Button size="small" variant="contained" onClick={() => open('upgrade', row)}>
-                                                            {due ? 'Change selected plan' : 'Upgrade'}
+                                                <Chip
+                                                    size="small"
+                                                    label={statusText}
+                                                    color={statusChipColor(status, sub?.cancelAtPeriodEnd)}
+                                                />
+                                            </TableCell>
+                                            <TableCell>{formatDate(sub?.paidUntil)}</TableCell>
+                                            <TableCell>
+                                                {due
+                                                    ? `${due.currency} ${Number(due.amount).toLocaleString()}`
+                                                    : '—'}
+                                            </TableCell>
+                                            <TableCell>
+                                                <Stack direction="row" spacing={1} alignItems="center">
+                                                    {!sub && (
+                                                        <Button size="small" onClick={() => open('subscribe', row)}>
+                                                            Subscribe
                                                         </Button>
                                                     )}
-                                                    {['active', 'past_due'].includes(status) && !sub.cancelAtPeriodEnd && (
-                                                        <Button size="small" onClick={() => open('change', row)}>Change plan</Button>
+                                                    {!sub && !trialUsed && (
+                                                        <Button size="small" onClick={() => open('trial', row)}>
+                                                            Free trial
+                                                        </Button>
                                                     )}
-                                                    {sub && <Button size="small" onClick={() => handleInvoices(sub.uuid)}>Invoices</Button>}
+                                                    {status === 'trial' &&
+                                                        (due ? (
+                                                            <Tooltip title="Change selected plan">
+                                                                <IconButton
+                                                                    size="small"
+                                                                    color="primary"
+                                                                    aria-label="Change selected plan"
+                                                                    onClick={() => open('upgrade', row)}
+                                                                >
+                                                                    <SwapHorizIcon fontSize="small" />
+                                                                </IconButton>
+                                                            </Tooltip>
+                                                        ) : (
+                                                            <Button
+                                                                size="small"
+                                                                variant="contained"
+                                                                onClick={() => open('upgrade', row)}
+                                                            >
+                                                                Upgrade
+                                                            </Button>
+                                                        ))}
+                                                    {['active', 'past_due'].includes(status) &&
+                                                        !sub.cancelAtPeriodEnd && (
+                                                            <Tooltip title="Change plan">
+                                                                <IconButton
+                                                                    size="small"
+                                                                    color="primary"
+                                                                    aria-label="Change plan"
+                                                                    onClick={() => open('change', row)}
+                                                                >
+                                                                    <SwapHorizIcon fontSize="small" />
+                                                                </IconButton>
+                                                            </Tooltip>
+                                                        )}
+                                                    {sub && (
+                                                        <Button
+                                                            size="small"
+                                                            onClick={() => handleInvoices(sub.uuid)}
+                                                        >
+                                                            Invoices
+                                                        </Button>
+                                                    )}
                                                     {sub && !sub.cancelAtPeriodEnd && (
-                                                        <Button size="small" color="error" onClick={() => setCancelRow(row)}>Cancel</Button>
+                                                        <Button
+                                                            size="small"
+                                                            color="error"
+                                                            onClick={() => setCancelRow(row)}
+                                                        >
+                                                            Cancel
+                                                        </Button>
                                                     )}
                                                 </Stack>
                                             </TableCell>
@@ -148,23 +298,34 @@ function Subscription() {
                 </CardContent>
             </Card>
 
-            <Dialog open={!!dialog} onClose={() => setDialog(null)} fullWidth maxWidth="xs">
-                <DialogTitle>{dialog && `${TITLES[dialog.action]}: ${dialog.row.projectName}`}</DialogTitle>
-                <DialogContent>
+            <Dialog open={!!dialog} onClose={() => setDialog(null)} fullWidth maxWidth="sm">
+                <DialogTitle>
+                    {dialog && `${TITLES[dialog.action]}: ${dialog.row.projectName}`}
+                </DialogTitle>
+                <DialogContent sx={{ pt: 2 }}>
                     {dialog && (
                         <PlanSelect
                             currency={dialog.row.currency}
                             value={planPriceUuid}
                             row={dialog.row}
                             onChange={setPlanPriceUuid}
-                            subscriptionUuid={dialog.action === 'change' ? dialog.row.subscription.uuid : undefined}
+                            currentPlanPriceUuid={currentPlanPriceUuid}
+                            subscriptionUuid={
+                                dialog.action === 'change' ? dialog.row.subscription.uuid : undefined
+                            }
                             trialOnly={dialog.action === 'trial'}
                         />
                     )}
                 </DialogContent>
                 <DialogActions>
                     <Button onClick={() => setDialog(null)}>Close</Button>
-                    <Button variant="contained" disabled={!planPriceUuid || saving} onClick={submit}>Confirm</Button>
+                    <Button
+                        variant="contained"
+                        disabled={!planPriceUuid || isSameAsCurrent || saving}
+                        onClick={submit}
+                    >
+                        Confirm
+                    </Button>
                 </DialogActions>
             </Dialog>
 
@@ -172,12 +333,25 @@ function Subscription() {
                 <DialogTitle>Invoices</DialogTitle>
                 <DialogContent>
                     <Table size="small">
+                        <TableHead>
+                            <TableRow>
+                                <TableCell><strong>Billing Period</strong></TableCell>
+                                <TableCell><strong>Amount</strong></TableCell>
+                                <TableCell><strong>Status</strong></TableCell>
+                            </TableRow>
+                        </TableHead>
                         <TableBody>
                             {invoices?.map((i) => (
                                 <TableRow key={i.uuid}>
-                                    <TableCell>{i.periodStart} to {i.periodEnd}</TableCell>
-                                    <TableCell>{i.currency} {Number(i.amount).toLocaleString()}</TableCell>
-                                    <TableCell><Chip size="small" label={i.status} /></TableCell>
+                                    <TableCell>
+                                        {formatDate(i.periodStart)} – {formatDate(i.periodEnd)}
+                                    </TableCell>
+                                    <TableCell>
+                                        {i.currency} {Number(i.amount).toLocaleString()}
+                                    </TableCell>
+                                    <TableCell>
+                                        <Chip size="small" label={i.status} />
+                                    </TableCell>
                                 </TableRow>
                             ))}
                         </TableBody>
@@ -194,7 +368,9 @@ function Subscription() {
                 dialogBtnLabel="Cancel subscription"
                 onSubmit={() => {
                     setSaving(true);
-                    CancelSubscription(cancelRow.subscription.uuid, cancelRow.projectUuid).then((res) => finish(res, 'Subscription cancelled.'));
+                    CancelSubscription(cancelRow.subscription.uuid, cancelRow.projectUuid).then((res) =>
+                        finish(res, 'Subscription cancelled.'),
+                    );
                 }}
             />
         </>
