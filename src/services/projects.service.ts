@@ -13,10 +13,6 @@ export const SetProjects = (projects) => {
     }
 }
 
-export const GetUserProjects = () => {
-    return userProjects || JSON.parse(localStorage.getItem(storageProjects)) || [];
-}
-
 export const ClearProjects = () => {
     userProjects = null;
     localStorage.removeItem(storageProjects);

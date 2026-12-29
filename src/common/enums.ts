@@ -15,3 +15,12 @@ export const RolesLabel: Record<Roles, string> = {
     [Roles.SALES]: 'Sales',
     [Roles.ACCOUNTANT]: 'Accountant',
 };
+
+export enum SubscriptionStatus {
+    PENDING = 'PENDING',
+    TRIAL = 'TRIAL',
+    ACTIVE = 'ACTIVE',
+    PAST_DUE = 'PAST_DUE',
+    EXPIRED = 'EXPIRED',
+    CANCELLED = 'CANCELLED',
+}

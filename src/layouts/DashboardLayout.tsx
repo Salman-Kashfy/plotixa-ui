@@ -1,6 +1,5 @@
 import {useEffect, useState, useContext} from 'react'
 import { Navigate, NavLink, useLocation } from "react-router-dom";
-import {useNavigate} from "react-router";
 import Header from '../components/Header';
 import { DesktopSidebar, MobileSidebarDrawer, DRAWER_WIDTH } from '../components/Sidebar';
 import BottomNav from '../components/BottomNav';
@@ -22,7 +21,7 @@ import { GetToken, GetUserRole } from '../services/auth/auth.service'
 import PermissionDenied from '../components/PermissionDenied'
 import Toast from "../components/Toast";
 import { HasAnActiveSubscription } from '../services/subscription.service'
-import { GetUserProjects } from '../services/projects.service'
+import {AdminContext} from '../hooks/AdminContext';
 import { Roles } from '../common/enums';
 
 const drawerWidth = DRAWER_WIDTH
@@ -114,6 +113,7 @@ function DashboardLayout({ children, isDarkMode, handleThemeChange }) {
 }
 
 const DashboardLayoutRoute = ({ isAuth, component: Component, permissionName }) => {
+    const adminContext: any = useContext(AdminContext)
     isAuth = Boolean(GetToken());
     let permission
     if(permissionName){
@@ -129,8 +129,8 @@ const DashboardLayoutRoute = ({ isAuth, component: Component, permissionName }) 
 
     const location = useLocation();
     if(location.pathname !== ROUTES.SUBSCRIPTION.VIEW && GetUserRole() !== Roles.SUPER_ADMIN){
-        const projects = GetUserProjects();
-        if(!HasAnActiveSubscription(projects)){
+        console.log(adminContext.projects)
+        if(!HasAnActiveSubscription(adminContext.projects)){
             return <Navigate to={ROUTES.SUBSCRIPTION.VIEW} />;
         }
         

@@ -30,7 +30,7 @@ import { DRAWER_WIDTH } from './Sidebar';
 import { GlobalSearch } from './GlobalSearch';
 import { hasPermission } from '../utils/permissions';
 import { PERMISSIONS } from '../utils/constants';
-import { Roles, RolesLabel } from '../common/enums'
+import { Roles, RolesLabel, SubscriptionStatus } from '../common/enums'
 
 interface AppBarProps {
     open?: boolean;
@@ -73,9 +73,9 @@ type HeaderProps = {
     isMobile?: boolean;
 };
 
-const hasActiveSubscription = (project: any) =>
-    Array.isArray(project?.subscription) &&
-    project.subscription.some((sub: any) => String(sub?.status || '').toUpperCase() === 'ACTIVE');
+const hasActiveSubscription = (project: any) => {
+    return project?.subscription?.status === SubscriptionStatus.ACTIVE
+};
 
 function Header({
     open,

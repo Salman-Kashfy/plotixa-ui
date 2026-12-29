@@ -1,5 +1,6 @@
 import { apiUrl, emptyMutationResponse } from '../utils/constants';
 import { GET, POST, PATCH, DELETE } from './api.service.wrapper';
+import { SubscriptionStatus } from '../common/enums';
 
 export const GetPlans = async () => {
     const response: any = await GET(`${apiUrl.subscriptions}/plans`, {});
@@ -80,11 +81,15 @@ export const MarkInvoicePaid = async (uuid: string, paymentReference: string) =>
     return response || emptyMutationResponse;
 };
 
-export const HasAnActiveSubscription = (projects: any[] = []) =>
-    projects.some(
-        (project) =>
-            Array.isArray(project?.subscription) &&
-            project.subscription.some(
-                (sub: any) => String(sub?.status || '').toUpperCase() === 'ACTIVE',
-            ),
-    );
+export const HasAnActiveSubscription = (projects: any[] = []) => {
+    return projects.some((project) => {
+        const sub = project?.subscription;
+        if (!sub) return false;
+
+        if (Array.isArray(sub)) {
+            return sub.some((item) => item?.status === SubscriptionStatus.ACTIVE);
+        }
+
+        return sub.status === SubscriptionStatus.ACTIVE;
+    });
+};

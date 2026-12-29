@@ -26,6 +26,7 @@ import TableSpinner from '../../components/TableSpinner';
 import NoRowsFound from '../../components/NoRowsFound';
 import AppDialog from '../../components/AppDialog';
 import PlanSelect from './PlanSelect';
+import {AdminContext} from '../../hooks/AdminContext';
 import {
     GetSubscriptions,
     GetInvoices,
@@ -76,6 +77,7 @@ const statusChipColor = (status: string, cancelAtPeriodEnd?: boolean) => {
 
 function Subscription() {
     const breadcrumbContext: any = useContext(BreadcrumbContext);
+    const adminContext: any = useContext(AdminContext)
     const toastContext: any = useContext(ToastContext);
     const [rows, setRows] = useState<any[]>([]);
     const [trialUsed, setTrialUsed] = useState(true);
@@ -97,6 +99,28 @@ function Subscription() {
     const fetchRows = () => {
         setLoading(true);
         GetSubscriptions(developerUuid).then((res: any) => {
+            const subs = res.list.filter((e:any) => e.subscription !== null) || []
+            const projects = adminContext.projects
+            if(subs.length){
+                for (let i = 0; i < projects.length; i++) {
+                    const sub = subs.find((item: any) => item.projectUuid === projects[i].uuid);
+                    if (sub) {
+                        projects[i] = {
+                            ...projects[i],
+                            subscription: sub.subscription,
+                        };
+                    }
+                }
+            }else{
+                for (let i = 0; i < projects.length; i++) {
+                    projects[i] = {
+                        ...projects[i],
+                        subscription: null,
+                    };
+                }
+            } 
+            localStorage.setItem('USER_PROJECTS', JSON.stringify(projects));
+            adminContext.setProjects(projects);
             setRows(res.list || []);
             setTrialUsed(res.trialUsed ?? true);
             setLoading(false);
@@ -235,13 +259,15 @@ function Subscription() {
                                                             Free trial
                                                         </Button>
                                                     )}
-                                                    <Button
-                                                        size="small"
-                                                        variant="contained"
-                                                        onClick={() => open('upgrade', row)}
-                                                    >
-                                                        Upgrade
-                                                    </Button>
+                                                    {status === 'trial' && !sub?.cancelAtPeriodEnd && (
+                                                        <Button
+                                                            size="small"
+                                                            variant="contained"
+                                                            onClick={() => open('upgrade', row)}
+                                                        >
+                                                            Upgrade
+                                                        </Button>
+                                                    )}
                                                     {['active', 'past_due'].includes(status) &&
                                                         !sub.cancelAtPeriodEnd && (
                                                             <Tooltip title="Change plan">
