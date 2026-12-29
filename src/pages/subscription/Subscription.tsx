@@ -36,6 +36,7 @@ import {
     CancelSubscription,
     GetDeveloperId,
 } from '../../services/subscription.service';
+import { BillingCycle, BILLING_CYCLE_LABELS, CYCLE_ORDER } from '../../utils/constants';
 
 type Action = 'subscribe' | 'trial' | 'upgrade' | 'change';
 
@@ -161,7 +162,7 @@ function Subscription() {
         return 'This ends the subscription immediately.';
     };
 
-    const columns = ['Project', 'Plan', 'Status', 'Paid until', 'Pending payment', 'Actions'];
+    const columns = ['Project', 'Plan', 'Status', 'Paid until', 'Payment in Review', 'Actions'];
     const currentPlanPriceUuid = dialog?.row?.subscription?.price?.uuid;
     const isSameAsCurrent = !!currentPlanPriceUuid && planPriceUuid === currentPlanPriceUuid;
 
@@ -201,7 +202,7 @@ function Subscription() {
                                                 {sub ? (
                                                     <Stack direction="row" spacing={1} alignItems="center">
                                                         <span>
-                                                            {sub.price.planName} ({sub.price.billingCycle})
+                                                            {sub.price.planName} ({BILLING_CYCLE_LABELS[sub.price.billingCycle as BillingCycle] ?? sub.price.billingCycle})
                                                         </span>
                                                        
                                                     </Stack>
@@ -234,27 +235,13 @@ function Subscription() {
                                                             Free trial
                                                         </Button>
                                                     )}
-                                                    {status === 'trial' &&
-                                                        (due ? (
-                                                            <Tooltip title="Change selected plan">
-                                                                <IconButton
-                                                                    size="small"
-                                                                    color="primary"
-                                                                    aria-label="Change selected plan"
-                                                                    onClick={() => open('upgrade', row)}
-                                                                >
-                                                                    <SwapHorizIcon fontSize="small" />
-                                                                </IconButton>
-                                                            </Tooltip>
-                                                        ) : (
-                                                            <Button
-                                                                size="small"
-                                                                variant="contained"
-                                                                onClick={() => open('upgrade', row)}
-                                                            >
-                                                                Upgrade
-                                                            </Button>
-                                                        ))}
+                                                    <Button
+                                                        size="small"
+                                                        variant="contained"
+                                                        onClick={() => open('upgrade', row)}
+                                                    >
+                                                        Upgrade
+                                                    </Button>
                                                     {['active', 'past_due'].includes(status) &&
                                                         !sub.cancelAtPeriodEnd && (
                                                             <Tooltip title="Change plan">

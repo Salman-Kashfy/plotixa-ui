@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
     MenuItem,
+    Stack,
     Table,
     TableBody,
     TableCell,
@@ -11,6 +12,7 @@ import {
     Typography,
 } from '@mui/material';
 import { GetPlans, GetEstimate } from '../../services/subscription.service';
+import { BillingCycle, BILLING_CYCLE_LABELS, CYCLE_ORDER } from '../../utils/constants';
 
 interface Props {
     currency: string;
@@ -34,6 +36,12 @@ const formatKarachiDate = (dateStr?: string) => {
     }).format(d);
 };
 
+const getBillingCycleLabel = (cycle?: string) => {
+    if (!cycle) return '—';
+    const normalized = cycle.toUpperCase() as BillingCycle;
+    return BILLING_CYCLE_LABELS[normalized] ?? cycle;
+};
+
 function PlanSelect({
     currency,
     value,
@@ -43,18 +51,77 @@ function PlanSelect({
     trialOnly,
     row,
 }: Props) {
-    const [prices, setPrices] = useState<any[]>([]);
+    const [plans, setPlans] = useState<any[]>([]);
+    const [selectedPlanKey, setSelectedPlanKey] = useState<string>('');
     const [estimate, setEstimate] = useState<any>(null);
 
     useEffect(() => {
-        GetPlans().then((res) =>
-            setPrices(
-                (res || [])
-                    .filter((plan: any) => !trialOnly || plan.trialDays)
-                    .flatMap((plan: any) => plan.prices),
-            ),
-        );
+        GetPlans().then((res) => {
+            const list = (res || []).filter((plan: any) => !trialOnly || plan.trialDays);
+            setPlans(list);
+        });
     }, [trialOnly]);
+
+    // Group unique plans for the project's currency so "Standard" appears once
+    const planOptions = useMemo(() => {
+        const map = new Map<
+            string,
+            {
+                key: string;
+                planName: string;
+                prices: any[];
+            }
+        >();
+
+        for (const plan of plans) {
+            const matchingPrices = (plan.prices || [])
+                .filter((p: any) => p.currency === currency)
+                .sort(
+                    (a: any, b: any) =>
+                        (CYCLE_ORDER[String(a.billingCycle).toUpperCase()] ?? 99) -
+                        (CYCLE_ORDER[String(b.billingCycle).toUpperCase()] ?? 99),
+                );
+
+            if (!matchingPrices.length) continue;
+
+            const key = String(plan.uuid ?? plan.id ?? plan.name);
+            const existing = map.get(key);
+            if (existing) {
+                existing.prices.push(...matchingPrices);
+            } else {
+                map.set(key, {
+                    key,
+                    planName: plan.name || matchingPrices[0].planName,
+                    prices: matchingPrices,
+                });
+            }
+        }
+
+        return Array.from(map.values());
+    }, [plans, currency]);
+
+    // Sync selectedPlanKey if parent resets `value` to ''
+    useEffect(() => {
+        if (!value) {
+            setSelectedPlanKey('');
+            setEstimate(null);
+            return;
+        }
+        const owner = planOptions.find((opt) => opt.prices.some((p: any) => p.uuid === value));
+        if (owner && owner.key !== selectedPlanKey) {
+            setSelectedPlanKey(owner.key);
+        }
+    }, [value, planOptions, selectedPlanKey]);
+
+    const activePlan = useMemo(
+        () => planOptions.find((opt) => opt.key === selectedPlanKey) || null,
+        [planOptions, selectedPlanKey],
+    );
+
+    const activePrice = useMemo(
+        () => activePlan?.prices.find((p: any) => p.uuid === value) || null,
+        [activePlan, value],
+    );
 
     useEffect(() => {
         setEstimate(null);
@@ -69,29 +136,65 @@ function PlanSelect({
         };
     }, [value, subscriptionUuid, trialOnly, row.projectUuid]);
 
-    const filteredPrices = prices.filter((p) => p.currency === currency);
-    const selectedPrice = filteredPrices.find((p) => p.uuid === value);
+    const handlePlanChange = (nextPlanKey: string) => {
+        setSelectedPlanKey(nextPlanKey);
+        const nextPlan = planOptions.find((opt) => opt.key === nextPlanKey);
+        if (!nextPlan?.prices.length) {
+            onChange('');
+            return;
+        }
+        // Prefer the first non-current price if available
+        const firstAvailable =
+            nextPlan.prices.find((p: any) => p.uuid !== currentPlanPriceUuid) || nextPlan.prices[0];
+        onChange(firstAvailable.uuid);
+    };
 
     return (
         <>
-            <TextField
-                select
-                fullWidth
-                variant="standard"
-                label="Plan"
-                value={value}
-                onChange={(e) => onChange(e.target.value)}
-            >
-                {filteredPrices.map((p) => {
-                    const isCurrent = !!currentPlanPriceUuid && p.uuid === currentPlanPriceUuid;
-                    return (
-                        <MenuItem key={p.uuid} value={p.uuid} disabled={isCurrent}>
-                            {p.planName}
-                            {isCurrent ? ' (Current)' : ''}
-                        </MenuItem>
-                    );
-                })}
-            </TextField>
+            <Stack spacing={2}>
+                <TextField
+                    select
+                    fullWidth
+                    variant="standard"
+                    label="Plan"
+                    value={selectedPlanKey}
+                    onChange={(e) => handlePlanChange(e.target.value)}
+                >
+                    {planOptions.map((opt) => {
+                        const allCurrent =
+                            !!currentPlanPriceUuid &&
+                            opt.prices.every((p: any) => p.uuid === currentPlanPriceUuid);
+                        return (
+                            <MenuItem key={opt.key} value={opt.key} disabled={allCurrent}>
+                                {opt.planName}
+                                {allCurrent ? ' (Current)' : ''}
+                            </MenuItem>
+                        );
+                    })}
+                </TextField>
+
+                {activePlan && (
+                    <TextField
+                        select
+                        fullWidth
+                        variant="standard"
+                        label="Billing Cycle"
+                        value={value}
+                        onChange={(e) => onChange(e.target.value)}
+                    >
+                        {activePlan.prices.map((p: any) => {
+                            const isCurrent =
+                                !!currentPlanPriceUuid && p.uuid === currentPlanPriceUuid;
+                            return (
+                                <MenuItem key={p.uuid} value={p.uuid} disabled={isCurrent}>
+                                    {getBillingCycleLabel(p.billingCycle)}
+                                    {isCurrent ? ' (Current)' : ''}
+                                </MenuItem>
+                            );
+                        })}
+                    </TextField>
+                )}
+            </Stack>
 
             {estimate && (
                 <TableContainer
@@ -113,19 +216,29 @@ function PlanSelect({
                         </TableHead>
                         <TableBody>
                             <TableRow>
-                                <TableCell>{estimate.planName || selectedPrice?.planName || '—'}</TableCell>
-                                <TableCell sx={{ textTransform: 'capitalize' }}>
-                                    {estimate.billingCycle || selectedPrice?.billingCycle || '—'}
+                                <TableCell>
+                                    {estimate.planName || activePlan?.planName || '—'}
                                 </TableCell>
                                 <TableCell>
-                                    {formatKarachiDate(estimate.periodStart)} – {formatKarachiDate(estimate.periodEnd)}
-                                    <Typography variant="caption" display="block" color="text.secondary">
+                                    {getBillingCycleLabel(
+                                        estimate.billingCycle || activePrice?.billingCycle,
+                                    )}
+                                </TableCell>
+                                <TableCell>
+                                    {formatKarachiDate(estimate.periodStart)} –{' '}
+                                    {formatKarachiDate(estimate.periodEnd)}
+                                    <Typography
+                                        variant="caption"
+                                        display="block"
+                                        color="text.secondary"
+                                    >
                                         Exclusive of end date (PKT)
                                     </Typography>
                                 </TableCell>
                                 <TableCell align="right">
                                     <strong>
-                                        {estimate.currency} {Number(estimate.amount).toLocaleString()}
+                                        {estimate.currency}{' '}
+                                        {Number(estimate.amount).toLocaleString()}
                                     </strong>
                                 </TableCell>
                             </TableRow>

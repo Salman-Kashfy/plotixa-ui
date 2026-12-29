@@ -263,3 +263,21 @@ export const INSTALLMENT_TYPE: Record<string, { label: string; color: TypeColor 
     'monthly+confirmation': { label: 'Monthly + Confirmation', color: 'secondary' },
     'monthly+startOfWork': { label: 'Monthly + Start of Work', color: 'success' },
 };
+
+export enum BillingCycle {
+    MONTHLY = 'MONTHLY',
+    QUARTERLY = 'QUARTERLY',
+    ANNUALLY = 'ANNUALLY',
+}
+
+export const BILLING_CYCLE_LABELS: Record<BillingCycle, string> = {
+    [BillingCycle.MONTHLY]: 'Monthly',
+    [BillingCycle.QUARTERLY]: 'Quarterly',
+    [BillingCycle.ANNUALLY]: 'Annually',
+};
+
+export const CYCLE_ORDER: Record<string, number> = {
+    [BillingCycle.MONTHLY]: 1,
+    [BillingCycle.QUARTERLY]: 2,
+    [BillingCycle.ANNUALLY]: 3,
+};
