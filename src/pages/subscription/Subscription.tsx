@@ -99,30 +99,25 @@ function Subscription() {
     const fetchRows = () => {
         setLoading(true);
         GetSubscriptions(developerUuid).then((res: any) => {
-            const subs = res.list.filter((e:any) => e.subscription !== null) || []
-            const projects = adminContext.projects
-            if(subs.length){
-                for (let i = 0; i < projects.length; i++) {
-                    const sub = subs.find((item: any) => item.projectUuid === projects[i].uuid);
-                    if (sub) {
-                        projects[i] = {
-                            ...projects[i],
-                            subscription: sub.subscription,
-                        };
-                    }
-                }
-            }else{
-                for (let i = 0; i < projects.length; i++) {
-                    projects[i] = {
-                        ...projects[i],
-                        subscription: null,
+            const list = Array.isArray(res?.list) ? res.list : [];
+            const subs = list.filter((e: any) => e.subscription !== null);
+            const currentProjects = Array.isArray(adminContext.projects) ? adminContext.projects : [];
+
+            if (currentProjects.length > 0) {
+                const projects = currentProjects.map((project: any) => {
+                    const match = subs.find((item: any) => item.projectUuid === project.uuid);
+                    return {
+                        ...project,
+                        subscription: match ? match.subscription : null,
                     };
-                }
-            } 
-            localStorage.setItem('USER_PROJECTS', JSON.stringify(projects));
-            adminContext.setProjects(projects);
-            setRows(res.list || []);
-            setTrialUsed(res.trialUsed ?? true);
+                });
+
+                localStorage.setItem('USER_PROJECTS', JSON.stringify(projects));
+                adminContext.setProjects(projects);
+            }
+
+            setRows(list);
+            setTrialUsed(res?.trialUsed ?? true);
             setLoading(false);
         });
     };
